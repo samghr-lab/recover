@@ -1,0 +1,9 @@
+[
+ {"name":"ascii","value":{"b":1,"a":"x","c":[1,2,3]}},
+ {"name":"key order is ordinal (UTF-16 code units)","value":{"b":1,"a":2,"_":4,"é":5,"10":6,"9":7,"Z":8,"aa":9,"a ":10}},
+ {"name":"escapes","value":{"q":"say \"hi\"","bs":"a\\b","ctl":"\u0001\u001f\u007f\b\f\n\r\t","slash":"a/b","lt":"</script>"}},
+ {"name":"unicode","value":{"e":"é","han":"漢字","emoji":"😀","ls":"a b c","bom":"﻿x"}},
+ {"name":"numbers bools null","value":{"zero":0,"neg":-1,"big":9007199254740991,"t":true,"f":false,"n":null}},
+ {"name":"empties and nesting","value":{"ea":[],"eo":{},"n":[[1],[[]],{"z":[{"y":null}]}]}},
+ {"name":"a v3 result","value":{"schema":"velodesk-agent-result/3","mode":"sfc","outcome":"completed","adminRun":true,"command":"sfc /scannow","startedAt":"x","steps":[{"tool":"sfc","exitCode":0}],"restorePoint":{"status":"created","at":1800000000000},"services":[],"changesApplied":true,"after":["Exit class sfc: ok"]}}
+]

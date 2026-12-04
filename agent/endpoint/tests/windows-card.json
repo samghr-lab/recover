@@ -1,0 +1,9 @@
+{
+ "_note": "ENVIRONMENT CARD for the Endpoint Agent scenarios. WRITTEN BY THE EXECUTOR OF THIS TASK (Claude), NOT by an independent hand: it encodes what Claude believes Windows does, so it finds logic errors in the Agent, not mistakes of shared understanding. Frozen before the scenarios; a scenario never edits it. Label of every result: محاكاة تنفيذ (PowerShell 7 on Linux with the Windows cmdlets and native tools replaced by stubs that obey this card). Nothing here was observed on a real Windows machine.",
+ "machine": "PC-ACME-07, Windows 11 workstation, user session, signed-in user is a local administrator when 'admin' is true",
+ "services": { "Spooler": "Running", "Audiosrv": "Running", "wuauserv": "Stopped", "bits": "Stopped" },
+ "systemRestore": { "enabled": true, "frequencyLimitMinutes": 1440, "throttleWarningContains": "1440", "throttleCreatesNothing": true, "throttleThrows": false, "assumption": "when a point exists younger than the limit, Checkpoint-Computer writes a warning and does NOT throw (assumed; unverified)" },
+ "tools": { "ipconfig": { "ok": 0 }, "netsh": { "ok": 0 }, "sfc": { "ok": 0, "cannotStart": 1, "pendingRepairRestart": 3010 }, "dism": { "restartRequired": 3010 } },
+ "explorer": { "respawnsAfterKill": true, "respawnPolls": 2 },
+ "unknowns": ["real wording of the throttle warning (language dependent)", "whether Remove-Item on an empty spool folder raises a non-terminating error", "whether Ctrl+C reaches the finally block the same way in a console host", "TPM provider behaviour"]
+}
