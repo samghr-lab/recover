@@ -1,0 +1,8 @@
+UserPrincipalName,OnPremSam,AccountEnabled,UserType,OnPremSync,Department,Manager,LastSignIn,Licenses,Roles,MfaRegistered
+alice@corp.com,alice,True,Member,True,IT,boss@corp.com,2026-11-02T09:00:00Z,SPE_E3,,True
+bob@corp.com,bob,True,Member,True,IT,boss@corp.com,2026-09-01T09:00:00Z,SPE_E3,,True
+carol@corp.com,carol,True,Member,True,Sales,boss@corp.com,2026-04-20T09:00:00Z,SPE_E3,,True
+dave@corp.com,dave,True,Member,True,IT,boss@corp.com,,,,True
+erin@corp.com,erin,True,Member,True,HR,boss@corp.com,2026-11-05T09:00:00Z,SPE_E3,,True
+frank_ext#EXT#@corp.onmicrosoft.com,,True,Guest,False,,,2026-05-01T09:00:00Z,,,
+hank@corp.com,,True,Member,False,IT,boss@corp.com,2026-11-05T09:00:00Z,SPE_E5,Global Administrator,False

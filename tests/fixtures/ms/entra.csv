@@ -1,0 +1,9 @@
+UserPrincipalName,DisplayName,UserType,AccountEnabled,LastSignInDateTime,MFARegistered,OnPremSamAccountName,AssignedLicenses
+alice@corp.example,Alice Martin,Member,True,2026-10-30T09:15:00Z,True,alice,Business Premium
+bob@corp.example,Bob Lee,Member,True,2026-10-28T11:00:00Z,False,bob,Business Basic
+carol@corp.example,Carol Diaz,Member,True,2025-12-10T10:00:00Z,True,carol,Business Premium
+dave@corp.example,Dave Khan,Member,True,2025-02-01T12:00:00Z,True,dave,E5
+erin@corp.example,Erin Cole,Member,True,2026-10-20T09:00:00Z,True,erin,Business Standard
+hank@cloud.example,Hank Admin,Member,True,2026-11-03T10:00:00Z,False,,E5
+vendor_example.com#EXT#@corp.onmicrosoft.com,External Vendor,Guest,True,2026-10-25T10:00:00Z,False,,None
+sql-agent@corp.example,SQL Agent,Member,True,2026-11-02T02:00:00Z,True,sql-agent,None

@@ -1,0 +1,2673 @@
+{
+ "meta": {
+  "schema": "velodesk-sd-golden/1",
+  "recordedFrom": "scratch copy of the attached Service Desk files (temp DBs, localhost, fake PowerShell)",
+  "python": "3.13.18",
+  "sourceSha256": {
+   "backend/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "backend/database.py": "200fbb41e17c8c21630028159fc36d658cbd49e0be33695b1b0df9e1f7efc82a",
+   "backend/errors.py": "26779397ca63cae25704fdba5dd23ca7025359afcd53f1c43582dc3b3fe88ad3",
+   "backend/executors.py": "607b03fa8fd2ec39e5d662228ee9d9552a61ae0c44c3b5c646e9cc3aad4e52bf",
+   "backend/missions.py": "847e57f610d2a24e67df15aa063ab8d56ea5219327a5b9fbf2bd0764901d4758",
+   "backend/schemas.py": "150185b15f7b5e94c3212c289263b34ea11f5194710f7fe694fd4c4e5846aabd",
+   "backend/security.py": "aa0d2a9537ff62352e0a30bf2c5a81fe15b53299b2848c1790d68da6176413c4",
+   "backend/services.py": "4ec85f6ded2f308adaa74cd30a00e3c022b3e54d3abc61436ae8c29c044eb3d0",
+   "backend/triage.py": "f00c066cc90b6a98cc686aa0cad5eff702d1bc08e78257e337f708b395269220",
+   "main.py": "13771771408ad18ec59ab6337d57f8c270e21bba60ff80396d0f7e72a0e46213"
+  },
+  "notProduction": true,
+  "serviceDeskVersion": "unversioned: the project carries no version string; it is identified by sourceSha256 below",
+  "otherSourceSha256": {
+   "CHANGES.md": "fb3087e597ace5b318eac748113ec09c8a1f32f168f3d54afc825ea2da6c5912",
+   "backend/missions.py": "847e57f610d2a24e67df15aa063ab8d56ea5219327a5b9fbf2bd0764901d4758",
+   "README.md": "947c00805fb498dc59f09c92a17bf229739ef6877ec46dace84fbcdd957a89b1",
+   "requirements.txt": "81d7600da51b1965df924296f743954cd90c7fffa300eb8438c8f9d0607a1711",
+   "scripts/ad_account.ps1": "ce3e202a981d13486bcb5919fd522bcf639e15ca7e42b75bb1db48f6e4c1063c"
+  },
+  "testedWith": {
+   "python": "3.13.18",
+   "baseline": "python -I -m unittest discover -s tests -t . -v -> Ran 53 tests, OK (Linux, fake PowerShell, no Windows, no Active Directory)",
+   "pythonTargetDecision": "3.11+, to be verified on 3.11 and 3.13 before claiming support; only 3.13 was run"
+  },
+  "approval": "owner decision 6 (Phase A): approved test copy; refresh is MANUAL only and never automatic",
+  "recorder": "scratch script outside this repository (not shipped); it started the real Service Desk locally on temp databases and recorded HTTP requests and responses",
+  "volatile": "timestamps are <ts>, hashes are <hash>, the one-time password is redacted"
+ },
+ "cases": [
+  {
+   "group": "auth",
+   "name": "unauthenticated list",
+   "as": "none",
+   "request": {
+    "method": "GET",
+    "path": "/api/tickets",
+    "body": null
+   },
+   "response": {
+    "status": 401,
+    "body": {
+     "detail": "Not authenticated"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "csrf",
+   "name": "missing X-Requested-With",
+   "as": "employee",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "my printer is broken badly"
+    }
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "Cross-site request blocked"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "employee creates ticket (requester fields ignored)",
+   "as": "employee",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "my screen is flickering badly",
+     "requester_email": "ceo@company.com",
+     "requester_name": "CEO"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 5,
+      "name": "Samer Gharbi",
+      "email": "samer@company.local",
+      "asset": "",
+      "category": "General",
+      "description": "my screen is flickering badly",
+      "priority": "P4",
+      "status": "Open",
+      "channel": "Portal",
+      "created_at": "<ts>"
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "identical resubmission creates a SECOND ticket (no idempotency)",
+   "as": "employee",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "my screen is flickering badly"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 6,
+      "name": "Samer Gharbi",
+      "email": "samer@company.local",
+      "asset": "",
+      "category": "General",
+      "description": "my screen is flickering badly",
+      "priority": "P4",
+      "status": "Open",
+      "channel": "Portal",
+      "created_at": "<ts>"
+     }
+    }
+   },
+   "note": "no reportId / external_ref / idempotency key exists"
+  },
+  {
+   "group": "tickets",
+   "name": "technician must give requester+channel",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "ransomware on the finance PC"
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Requester name and a valid email are required"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "technician creates P1 by triage",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "ransomware message on the finance PC",
+     "requester_name": "Finance",
+     "requester_email": "fin@company.com",
+     "channel": "Phone"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 7,
+      "name": "Finance",
+      "email": "fin@company.com",
+      "asset": "",
+      "category": "Security",
+      "description": "ransomware message on the finance PC",
+      "priority": "P1",
+      "status": "Open",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P1",
+      "ai_mission": null,
+      "ai_confidence": 0.9,
+      "overrides": []
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "unknown field rejected",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "ok ok ok ok",
+     "evil": 1
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid input: evil"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "employee list has no ai fields",
+   "as": "employee",
+   "request": {
+    "method": "GET",
+    "path": "/api/tickets",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "tickets": [
+      {
+       "id": 6,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "",
+       "category": "General",
+       "description": "my screen is flickering badly",
+       "priority": "P4",
+       "status": "Open",
+       "channel": "Portal",
+       "created_at": "<ts>"
+      },
+      {
+       "id": 5,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "",
+       "category": "General",
+       "description": "my screen is flickering badly",
+       "priority": "P4",
+       "status": "Open",
+       "channel": "Portal",
+       "created_at": "<ts>"
+      },
+      {
+       "id": 4,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "",
+       "category": "General",
+       "description": "How do I share a calendar with my assistant?",
+       "priority": "P4",
+       "status": "Resolved",
+       "channel": "Portal",
+       "created_at": "<ts>"
+      },
+      {
+       "id": 1,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "DESKTOP-AB123",
+       "category": "Identity/Password",
+       "description": "Outlook keeps saying credentials failed, I think I am locked out.",
+       "priority": "P2",
+       "status": "Open",
+       "channel": "Portal",
+       "created_at": "<ts>"
+      }
+     ]
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "technician list has ai fields",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/tickets",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "tickets": [
+      {
+       "id": 7,
+       "name": "Finance",
+       "email": "fin@company.com",
+       "asset": "",
+       "category": "Security",
+       "description": "ransomware message on the finance PC",
+       "priority": "P1",
+       "status": "Open",
+       "channel": "Phone",
+       "created_at": "<ts>",
+       "ai_priority": "P1",
+       "ai_mission": null,
+       "ai_confidence": 0.9,
+       "overrides": []
+      },
+      {
+       "id": 6,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "",
+       "category": "General",
+       "description": "my screen is flickering badly",
+       "priority": "P4",
+       "status": "Open",
+       "channel": "Portal",
+       "created_at": "<ts>",
+       "ai_priority": "P4",
+       "ai_mission": null,
+       "ai_confidence": 0.3,
+       "overrides": []
+      },
+      {
+       "id": 5,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "",
+       "category": "General",
+       "description": "my screen is flickering badly",
+       "priority": "P4",
+       "status": "Open",
+       "channel": "Portal",
+       "created_at": "<ts>",
+       "ai_priority": "P4",
+       "ai_mission": null,
+       "ai_confidence": 0.3,
+       "overrides": []
+      },
+      {
+       "id": 4,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "",
+       "category": "General",
+       "description": "How do I share a calendar with my assistant?",
+       "priority": "P4",
+       "status": "Resolved",
+       "channel": "Portal",
+       "created_at": "<ts>",
+       "ai_priority": "P4",
+       "ai_mission": null,
+       "ai_confidence": 0.7,
+       "overrides": []
+      },
+      {
+       "id": 3,
+       "name": "Karim Jlassi",
+       "email": "karim@company.local",
+       "asset": "",
+       "category": "Network/Connectivity",
+       "description": "VPN is down for the whole sales team.",
+       "priority": "P1",
+       "status": "Open",
+       "channel": "Phone",
+       "created_at": "<ts>",
+       "ai_priority": "P1",
+       "ai_mission": 18,
+       "ai_confidence": 0.8,
+       "overrides": []
+      },
+      {
+       "id": 2,
+       "name": "Leila Mansour",
+       "email": "leila@company.local",
+       "asset": "PRN-402",
+       "category": "Hardware/Endpoint",
+       "description": "Printer is offline, documents stuck in the queue.",
+       "priority": "P3",
+       "status": "Open",
+       "channel": "Portal",
+       "created_at": "<ts>",
+       "ai_priority": "P3",
+       "ai_mission": 10,
+       "ai_confidence": 0.85,
+       "overrides": []
+      },
+      {
+       "id": 1,
+       "name": "Samer Gharbi",
+       "email": "samer@company.local",
+       "asset": "DESKTOP-AB123",
+       "category": "Identity/Password",
+       "description": "Outlook keeps saying credentials failed, I think I am locked out.",
+       "priority": "P2",
+       "status": "Open",
+       "channel": "Portal",
+       "created_at": "<ts>",
+       "ai_priority": "P2",
+       "ai_mission": 2,
+       "ai_confidence": 0.9,
+       "overrides": []
+      }
+     ]
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "no get-by-id route",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/tickets/7",
+    "body": null
+   },
+   "response": {
+    "status": 404,
+    "body": "Not Found"
+   },
+   "note": "route does not exist"
+  },
+  {
+   "group": "tickets",
+   "name": "employee cannot override priority",
+   "as": "employee",
+   "request": {
+    "method": "PATCH",
+    "path": "/api/tickets/7/priority",
+    "body": {
+     "priority": "P3",
+     "reason": "because"
+    }
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "Forbidden"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "override needs a reason",
+   "as": "technician",
+   "request": {
+    "method": "PATCH",
+    "path": "/api/tickets/7/priority",
+    "body": {
+     "priority": "P3",
+     "reason": "x"
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid input: reason"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "override ok (ai priority preserved)",
+   "as": "technician",
+   "request": {
+    "method": "PATCH",
+    "path": "/api/tickets/7/priority",
+    "body": {
+     "priority": "P3",
+     "reason": "false alarm, tested"
+    }
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "ticket": {
+      "id": 7,
+      "name": "Finance",
+      "email": "fin@company.com",
+      "asset": "",
+      "category": "Security",
+      "description": "ransomware message on the finance PC",
+      "priority": "P3",
+      "status": "Open",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P1",
+      "ai_mission": null,
+      "ai_confidence": 0.9,
+      "overrides": [
+       "P1 to P3 by Amine Trabelsi: false alarm, tested"
+      ]
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "override unchanged",
+   "as": "technician",
+   "request": {
+    "method": "PATCH",
+    "path": "/api/tickets/7/priority",
+    "body": {
+     "priority": "P3",
+     "reason": "same again"
+    }
+   },
+   "response": {
+    "status": 409,
+    "body": {
+     "detail": "Priority unchanged"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "priority outside P1-P4",
+   "as": "technician",
+   "request": {
+    "method": "PATCH",
+    "path": "/api/tickets/7/priority",
+    "body": {
+     "priority": "needs_triage",
+     "reason": "triage"
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid input: priority"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "status Resolved",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets/7/status",
+    "body": {
+     "status": "Resolved"
+    }
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "ticket": {
+      "id": 7,
+      "name": "Finance",
+      "email": "fin@company.com",
+      "asset": "",
+      "category": "Security",
+      "description": "ransomware message on the finance PC",
+      "priority": "P3",
+      "status": "Resolved",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P1",
+      "ai_mission": null,
+      "ai_confidence": 0.9,
+      "overrides": [
+       "P1 to P3 by Amine Trabelsi: false alarm, tested"
+      ]
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "status outside Open/Resolved",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets/7/status",
+    "body": {
+     "status": "Assigned"
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid input: status"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "triage",
+   "name": "classification: الطابعة لا تعمل",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "الطابعة لا تعمل merci beaucoup",
+     "requester_name": "X",
+     "requester_email": "x@x.com",
+     "channel": "Phone"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 8,
+      "name": "X",
+      "email": "x@x.com",
+      "asset": "",
+      "category": "General",
+      "description": "الطابعة لا تعمل merci beaucoup",
+      "priority": "P4",
+      "status": "Open",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P4",
+      "ai_mission": null,
+      "ai_confidence": 0.3,
+      "overrides": []
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "triage",
+   "name": "classification: l'imprimante ne fonctionne pas",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "l'imprimante ne fonctionne pas merci beaucoup",
+     "requester_name": "X",
+     "requester_email": "x@x.com",
+     "channel": "Phone"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 9,
+      "name": "X",
+      "email": "x@x.com",
+      "asset": "",
+      "category": "General",
+      "description": "l'imprimante ne fonctionne pas merci beaucoup",
+      "priority": "P4",
+      "status": "Open",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P4",
+      "ai_mission": null,
+      "ai_confidence": 0.3,
+      "overrides": []
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "triage",
+   "name": "classification: impossible de me connecter, mot de passe expiré",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "impossible de me connecter, mot de passe expiré merci beaucoup",
+     "requester_name": "X",
+     "requester_email": "x@x.com",
+     "channel": "Phone"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 10,
+      "name": "X",
+      "email": "x@x.com",
+      "asset": "",
+      "category": "General",
+      "description": "impossible de me connecter, mot de passe expiré merci beaucoup",
+      "priority": "P4",
+      "status": "Open",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P4",
+      "ai_mission": null,
+      "ai_confidence": 0.3,
+      "overrides": []
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "triage",
+   "name": "classification: ransomware sur le PC",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "ransomware sur le PC merci beaucoup",
+     "requester_name": "X",
+     "requester_email": "x@x.com",
+     "channel": "Phone"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 11,
+      "name": "X",
+      "email": "x@x.com",
+      "asset": "",
+      "category": "Security",
+      "description": "ransomware sur le PC merci beaucoup",
+      "priority": "P1",
+      "status": "Open",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P1",
+      "ai_mission": null,
+      "ai_confidence": 0.9,
+      "overrides": []
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "runs",
+   "name": "employee tier-1 self service",
+   "as": "employee",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 10,
+     "params": {
+      "device": "DESKTOP-AB123"
+     }
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "run": {
+      "id": 12,
+      "mission_id": 10,
+      "mission_name": "Print Spooler & Queue Clear",
+      "tier": 1,
+      "status": "completed",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Agent on DESKTOP-AB123 online"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "Spooler state and queue length read"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pass",
+        "detail": "Spooler stopped, queue cleared, spooler started"
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pass",
+        "detail": "Spooler running, queue empty"
+       }
+      ],
+      "params": {
+       "device": "DESKTOP-AB123"
+      },
+      "plan": "Spooler stopped, queue cleared, spooler started",
+      "ticket_id": null,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": "<ts>",
+      "minutes_saved": 12
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "runs",
+   "name": "employee tier-3 refused",
+   "as": "employee",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 1,
+     "params": {
+      "email": "a@b.com",
+      "verified": "Called back on the number on file"
+     }
+    }
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "A technician must run this mission"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "runs",
+   "name": "technician tier-1 auto",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 15,
+     "params": {
+      "device": "DESKTOP-T1A"
+     }
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "run": {
+      "id": 13,
+      "mission_id": 15,
+      "mission_name": "Flush & Register DNS",
+      "tier": 1,
+      "status": "completed",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Agent on DESKTOP-T1A online"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "DNS resolution test failed"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pass",
+        "detail": "DNS cache flushed and re-registered"
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pass",
+        "detail": "Resolution test passes"
+       }
+      ],
+      "params": {
+       "device": "DESKTOP-T1A"
+      },
+      "plan": "DNS cache flushed and re-registered",
+      "ticket_id": null,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": "<ts>",
+      "minutes_saved": 6
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "runs",
+   "name": "technician tier-3 waits for approval",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 1,
+     "params": {
+      "email": "user1@company.com",
+      "verified": "Called back on the number on file"
+     },
+     "ticket_id": 7
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "run": {
+      "id": 14,
+      "mission_id": 1,
+      "mission_name": "Password Reset",
+      "tier": 3,
+      "status": "awaiting_approval",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Domain controller reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User user1@company.com found, enabled and not a privileged account"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pending",
+        "detail": ""
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pending",
+        "detail": ""
+       }
+      ],
+      "params": {
+       "email": "user1@company.com",
+       "verified": "Called back on the number on file"
+      },
+      "plan": "Server-generated temporary password set, change at next sign-in enforced",
+      "ticket_id": 7,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": null,
+      "minutes_saved": 10
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "runs",
+   "name": "get_run exposes no approvalId/expiresAt",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/runs/14",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "run": {
+      "id": 14,
+      "mission_id": 1,
+      "mission_name": "Password Reset",
+      "tier": 3,
+      "status": "awaiting_approval",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Domain controller reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User user1@company.com found, enabled and not a privileged account"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pending",
+        "detail": ""
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pending",
+        "detail": ""
+       }
+      ],
+      "params": {
+       "email": "user1@company.com",
+       "verified": "Called back on the number on file"
+      },
+      "plan": "Server-generated temporary password set, change at next sign-in enforced",
+      "ticket_id": 7,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": null,
+      "minutes_saved": 10
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "requester cannot approve own run (four-eyes default)",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/14/approve",
+    "body": null
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "Four-eyes rule: another technician must approve this run"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "employee cannot approve",
+   "as": "employee",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/14/approve",
+    "body": null
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "Forbidden"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "other-tenant lead cannot see/approve",
+   "as": "other-tenant lead",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/14/approve",
+    "body": null
+   },
+   "response": {
+    "status": 404,
+    "body": {
+     "detail": "Run not found"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "other-tenant get_run",
+   "as": "other-tenant lead",
+   "request": {
+    "method": "GET",
+    "path": "/api/runs/14",
+    "body": null
+   },
+   "response": {
+    "status": 404,
+    "body": {
+     "detail": "Run not found"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "other technician approves",
+   "as": "technician2",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/14/approve",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "run": {
+      "id": 14,
+      "mission_id": 1,
+      "mission_name": "Password Reset",
+      "tier": 3,
+      "status": "completed",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Domain controller reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User user1@company.com found, enabled and not a privileged account"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pass",
+        "detail": "Server-generated temporary password set, change at next sign-in enforced"
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pass",
+        "detail": "Re-read state: change at next sign-in is enforced"
+       }
+      ],
+      "params": {
+       "email": "user1@company.com",
+       "verified": "Called back on the number on file"
+      },
+      "plan": "Server-generated temporary password set, change at next sign-in enforced",
+      "ticket_id": 7,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": "<ts>",
+      "minutes_saved": 10
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "second approve refused (single-use as state)",
+   "as": "technician2",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/14/approve",
+    "body": null
+   },
+   "response": {
+    "status": 409,
+    "body": {
+     "detail": "This run is not waiting for approval"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "new tier-3 run",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 4,
+     "params": {
+      "email": "u2@company.com"
+     }
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "run": {
+      "id": 15,
+      "mission_id": 4,
+      "mission_name": "Session Invalidation",
+      "tier": 3,
+      "status": "awaiting_approval",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Microsoft Graph reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User u2@company.com found, active sessions detected"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pending",
+        "detail": ""
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pending",
+        "detail": ""
+       }
+      ],
+      "params": {
+       "email": "u2@company.com"
+      },
+      "plan": "Refresh tokens revoked",
+      "ticket_id": null,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": null,
+      "minutes_saved": 6
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "lead can approve a technician's run",
+   "as": "lead",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/15/approve",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "run": {
+      "id": 15,
+      "mission_id": 4,
+      "mission_name": "Session Invalidation",
+      "tier": 3,
+      "status": "completed",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Microsoft Graph reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User u2@company.com found, active sessions detected"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pass",
+        "detail": "Refresh tokens revoked"
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pass",
+        "detail": "New sign-in required, old tokens rejected"
+       }
+      ],
+      "params": {
+       "email": "u2@company.com"
+      },
+      "plan": "Refresh tokens revoked",
+      "ticket_id": null,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": "<ts>",
+      "minutes_saved": 6
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "tier-3 run to reject",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 4,
+     "params": {
+      "email": "u3@company.com"
+     }
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "run": {
+      "id": 16,
+      "mission_id": 4,
+      "mission_name": "Session Invalidation",
+      "tier": 3,
+      "status": "awaiting_approval",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Microsoft Graph reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User u3@company.com found, active sessions detected"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pending",
+        "detail": ""
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pending",
+        "detail": ""
+       }
+      ],
+      "params": {
+       "email": "u3@company.com"
+      },
+      "plan": "Refresh tokens revoked",
+      "ticket_id": null,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": null,
+      "minutes_saved": 6
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "reject",
+   "as": "technician2",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/16/reject",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "run": {
+      "id": 16,
+      "mission_id": 4,
+      "mission_name": "Session Invalidation",
+      "tier": 3,
+      "status": "rejected",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Microsoft Graph reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User u3@company.com found, active sessions detected"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "skipped",
+        "detail": ""
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "skipped",
+        "detail": ""
+       }
+      ],
+      "params": {
+       "email": "u3@company.com"
+      },
+      "plan": "Refresh tokens revoked",
+      "ticket_id": null,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": "<ts>",
+      "minutes_saved": 6
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "approve after reject refused",
+   "as": "technician2",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/16/approve",
+    "body": null
+   },
+   "response": {
+    "status": 409,
+    "body": {
+     "detail": "This run is not waiting for approval"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "approval",
+   "name": "real tier-3 needs ticket is demo-exempt (no ticket_id ok in demo)",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 3,
+     "params": {
+      "email": "u4@company.com"
+     }
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "run": {
+      "id": 17,
+      "mission_id": 3,
+      "mission_name": "MFA Reset & Re-registration",
+      "tier": 3,
+      "status": "awaiting_approval",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Microsoft Graph reachable"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "User u4@company.com found, registered methods listed"
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pending",
+        "detail": ""
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pending",
+        "detail": ""
+       }
+      ],
+      "params": {
+       "email": "u4@company.com"
+      },
+      "plan": "Authentication methods cleared, re-registration required",
+      "ticket_id": null,
+      "dry_run": true,
+      "created_at": "<ts>",
+      "finished_at": null,
+      "minutes_saved": 15
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "validation",
+   "name": "unknown mission",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 999,
+     "params": {}
+    }
+   },
+   "response": {
+    "status": 404,
+    "body": {
+     "detail": "Unknown mission"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "validation",
+   "name": "bad email",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 2,
+     "params": {
+      "email": "not-an-email"
+     }
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid value for: User email (UPN)"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "validation",
+   "name": "extra param",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 2,
+     "params": {
+      "email": "a@b.com",
+      "x": "y"
+     }
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid parameters for this mission"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "validation",
+   "name": "service outside allow-list",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 11,
+     "params": {
+      "device": "PC1",
+      "service": "cmd.exe"
+     }
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid value for: Service (allow-list only)"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "validation",
+   "name": "device regex",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 9,
+     "params": {
+      "device": "PC1; rm -rf /"
+     }
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Invalid value for: Computer name / asset tag"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "validation",
+   "name": "per-target rate limit",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 17,
+     "params": {
+      "device": "DESKTOP-RATE"
+     }
+    }
+   },
+   "response": {
+    "status": 429,
+    "body": {
+     "detail": "Too many runs of this mission on the same target. Try again in 15 minutes."
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "rbac",
+   "name": "employee audit refused",
+   "as": "employee",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit",
+    "body": null
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "Forbidden"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "rbac",
+   "name": "technician roi refused",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/reports/roi",
+    "body": null
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "Forbidden"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "rbac",
+   "name": "lead roi ok (keys only)",
+   "as": "lead",
+   "request": {
+    "method": "GET",
+    "path": "/api/reports/roi",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "minutes_saved": 175,
+     "runs": 18,
+     "tier1_runs": 13,
+     "tickets_total": 11,
+     "open_by_priority": {
+      "P1": 2,
+      "P2": 1,
+      "P3": 1,
+      "P4": 5
+     },
+     "per_mission": [
+      {
+       "id": 1,
+       "name": "Password Reset",
+       "count": 3
+      },
+      {
+       "id": 2,
+       "name": "Account Unlock",
+       "count": 3
+      },
+      {
+       "id": 10,
+       "name": "Print Spooler & Queue Clear",
+       "count": 3
+      },
+      {
+       "id": 17,
+       "name": "Network Adapter Reset",
+       "count": 3
+      },
+      {
+       "id": 15,
+       "name": "Flush & Register DNS",
+       "count": 2
+      },
+      {
+       "id": 3,
+       "name": "MFA Reset & Re-registration",
+       "count": 1
+      },
+      {
+       "id": 4,
+       "name": "Session Invalidation",
+       "count": 1
+      },
+      {
+       "id": 9,
+       "name": "Disk Space Emergency Clean",
+       "count": 1
+      },
+      {
+       "id": 16,
+       "name": "DHCP Release & Renew",
+       "count": 1
+      }
+     ]
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "audit",
+   "name": "technician reads audit",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit?limit=60",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "entries": [
+      {
+       "id": 45,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "ACCESS_DENIED",
+       "detail": "/api/reports/roi role=technician; ip=127.0.0.1",
+       "status": "DENIED",
+       "hash": "<hash>"
+      },
+      {
+       "id": 44,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "ACCESS_DENIED",
+       "detail": "/api/audit role=employee; ip=127.0.0.1",
+       "status": "DENIED",
+       "hash": "<hash>"
+      },
+      {
+       "id": 43,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_DONE",
+       "detail": "run#20 Network Adapter Reset",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 42,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#20 Network Adapter Reset {\"device\": \"DESKTOP-RATE\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 41,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_DONE",
+       "detail": "run#19 Network Adapter Reset",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 40,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#19 Network Adapter Reset {\"device\": \"DESKTOP-RATE\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 39,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_DONE",
+       "detail": "run#18 Network Adapter Reset",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 38,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#18 Network Adapter Reset {\"device\": \"DESKTOP-RATE\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 37,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_AWAITING_APPROVAL",
+       "detail": "run#17 MFA Reset & Re-registration",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 36,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#17 MFA Reset & Re-registration {\"email\": \"u4@company.com\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 35,
+       "ts": "<ts>",
+       "actor": "tech2@x.local",
+       "action": "MISSION_REJECTED",
+       "detail": "run#16 Session Invalidation",
+       "status": "REJECTED",
+       "hash": "<hash>"
+      },
+      {
+       "id": 34,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_AWAITING_APPROVAL",
+       "detail": "run#16 Session Invalidation",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 33,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#16 Session Invalidation {\"email\": \"u3@company.com\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 32,
+       "ts": "<ts>",
+       "actor": "rim@company.local",
+       "action": "MISSION_DONE",
+       "detail": "run#15 Session Invalidation",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 31,
+       "ts": "<ts>",
+       "actor": "rim@company.local",
+       "action": "MISSION_APPROVED",
+       "detail": "run#15 Session Invalidation",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 30,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_AWAITING_APPROVAL",
+       "detail": "run#15 Session Invalidation",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 29,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#15 Session Invalidation {\"email\": \"u2@company.com\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 28,
+       "ts": "<ts>",
+       "actor": "tech2@x.local",
+       "action": "MISSION_DONE",
+       "detail": "run#14 Password Reset",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 27,
+       "ts": "<ts>",
+       "actor": "tech2@x.local",
+       "action": "MISSION_APPROVED",
+       "detail": "run#14 Password Reset",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 26,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "ACCESS_DENIED",
+       "detail": "/api/runs/14/approve role=employee; ip=127.0.0.1",
+       "status": "DENIED",
+       "hash": "<hash>"
+      },
+      {
+       "id": 25,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_AWAITING_APPROVAL",
+       "detail": "run#14 Password Reset",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 24,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#14 Password Reset {\"email\": \"user1@company.com\", \"verified\": \"Called back on the number on file\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 23,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_DONE",
+       "detail": "run#13 Flush & Register DNS",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 22,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "MISSION_START",
+       "detail": "run#13 Flush & Register DNS {\"device\": \"DESKTOP-T1A\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 21,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "MISSION_DONE",
+       "detail": "run#12 Print Spooler & Queue Clear",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 20,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "MISSION_START",
+       "detail": "run#12 Print Spooler & Queue Clear {\"device\": \"DESKTOP-AB123\"} [DRY-RUN]",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 19,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "TICKET_CREATED",
+       "detail": "#11 via Phone, AI priority P1, category Security",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 18,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "TICKET_CREATED",
+       "detail": "#10 via Phone, AI priority P4, category General",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 17,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "TICKET_CREATED",
+       "detail": "#9 via Phone, AI priority P4, category General",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 16,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "TICKET_CREATED",
+       "detail": "#8 via Phone, AI priority P4, category General",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 15,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "TICKET_STATUS",
+       "detail": "#7 is now Resolved",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 14,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "PRIORITY_OVERRIDE",
+       "detail": "#7 P1 to P3 - false alarm, tested",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 13,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "ACCESS_DENIED",
+       "detail": "/api/tickets/7/priority role=employee; ip=127.0.0.1",
+       "status": "DENIED",
+       "hash": "<hash>"
+      },
+      {
+       "id": 12,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "TICKET_CREATED",
+       "detail": "#7 via Phone, AI priority P1, category Security",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 11,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "TICKET_CREATED",
+       "detail": "#6 via Portal, AI priority P4, category General",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 10,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "TICKET_CREATED",
+       "detail": "#5 via Portal, AI priority P4, category General",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 8,
+       "ts": "<ts>",
+       "actor": "tech2@x.local",
+       "action": "LOGIN",
+       "detail": "role=technician; ip=127.0.0.1",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 7,
+       "ts": "<ts>",
+       "actor": "rim@company.local",
+       "action": "LOGIN",
+       "detail": "role=lead; ip=127.0.0.1",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 6,
+       "ts": "<ts>",
+       "actor": "amine@company.local",
+       "action": "LOGIN",
+       "detail": "role=technician; ip=127.0.0.1",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 5,
+       "ts": "<ts>",
+       "actor": "samer@company.local",
+       "action": "LOGIN",
+       "detail": "role=employee; ip=127.0.0.1",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 2,
+       "ts": "<ts>",
+       "actor": "cli",
+       "action": "USER_CREATED",
+       "detail": "tech2@x.local role=technician",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 1,
+       "ts": "<ts>",
+       "actor": "system",
+       "action": "SYSTEM_SEED",
+       "detail": "Demo tenant and users created",
+       "status": "OK",
+       "hash": "<hash>"
+      }
+     ]
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "audit",
+   "name": "verify chain",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit/verify",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "checked": 42,
+     "broken_at": null,
+     "head": "cd76f47e4d9b663c8735702ac892baa37c9385c0c83254e8165ff446d107d1cf"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "audit",
+   "name": "tenant 2 audit does not contain tenant 1 data",
+   "as": "other-tenant lead",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit?limit=60",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "entries": [
+      {
+       "id": 9,
+       "ts": "<ts>",
+       "actor": "boss@sousse.local",
+       "action": "LOGIN",
+       "detail": "role=lead; ip=127.0.0.1",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 4,
+       "ts": "<ts>",
+       "actor": "cli",
+       "action": "USER_CREATED",
+       "detail": "boss@sousse.local role=lead",
+       "status": "OK",
+       "hash": "<hash>"
+      },
+      {
+       "id": 3,
+       "ts": "<ts>",
+       "actor": "cli",
+       "action": "TENANT_CREATED",
+       "detail": "Plant Sousse (sousse)",
+       "status": "OK",
+       "hash": "<hash>"
+      }
+     ]
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "tickets",
+   "name": "tenant 2 sees no tickets",
+   "as": "other-tenant lead",
+   "request": {
+    "method": "GET",
+    "path": "/api/tickets",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "tickets": []
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "mission 3 without real executor -> 501",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 3,
+     "params": {
+      "email": "a@b.com"
+     }
+    }
+   },
+   "response": {
+    "status": 501,
+    "body": {
+     "detail": "This mission has no real executor yet (available in DEMO mode only)."
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "mission 9 without real executor -> 501",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 9,
+     "params": {
+      "device": "PC1"
+     }
+    }
+   },
+   "response": {
+    "status": 501,
+    "body": {
+     "detail": "This mission has no real executor yet (available in DEMO mode only)."
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "mission 15 without real executor -> 501",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 15,
+     "params": {
+      "device": "PC1"
+     }
+    }
+   },
+   "response": {
+    "status": 501,
+    "body": {
+     "detail": "This mission has no real executor yet (available in DEMO mode only)."
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "mission 12 without real executor -> 501",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 12,
+     "params": {
+      "device": "PC1"
+     }
+    }
+   },
+   "response": {
+    "status": 501,
+    "body": {
+     "detail": "This mission has no real executor yet (available in DEMO mode only)."
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "real tier-3 without ticket -> 422",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 1,
+     "params": {
+      "email": "jdoe@corp.local",
+      "verified": "Called back on the number on file"
+     }
+    }
+   },
+   "response": {
+    "status": 422,
+    "body": {
+     "detail": "Link a ticket to this request first (every real Tier 3 action needs a ticket)."
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "technician ticket",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/tickets",
+    "body": {
+     "description": "I forgot my password and cannot sign in",
+     "requester_name": "Jane",
+     "requester_email": "jane@corp.local",
+     "channel": "Phone"
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "ticket": {
+      "id": 1,
+      "name": "Jane",
+      "email": "jane@corp.local",
+      "asset": "",
+      "category": "Identity/Password",
+      "description": "I forgot my password and cannot sign in",
+      "priority": "P2",
+      "status": "Open",
+      "channel": "Phone",
+      "created_at": "<ts>",
+      "ai_priority": "P2",
+      "ai_mission": 1,
+      "ai_confidence": 0.8,
+      "overrides": []
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "real password reset waits for approval",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs",
+    "body": {
+     "mission_id": 1,
+     "params": {
+      "email": "jdoe@corp.local",
+      "verified": "Called back on the number on file"
+     },
+     "ticket_id": 1
+    }
+   },
+   "response": {
+    "status": 201,
+    "body": {
+     "run": {
+      "id": 1,
+      "mission_id": 1,
+      "mission_name": "Password Reset",
+      "tier": 3,
+      "status": "awaiting_approval",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Domain controller reachable: DC01.corp.local"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "Account jdoe@corp.local found, enabled, not privileged. A new temporary password will be generated."
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pending",
+        "detail": ""
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pending",
+        "detail": ""
+       }
+      ],
+      "params": {
+       "email": "jdoe@corp.local",
+       "verified": "Called back on the number on file"
+      },
+      "plan": "Server-generated temporary password set, change at next sign-in enforced",
+      "ticket_id": 1,
+      "dry_run": false,
+      "created_at": "<ts>",
+      "finished_at": null,
+      "minutes_saved": 10
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "requester cannot approve",
+   "as": "technician",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/1/approve",
+    "body": null
+   },
+   "response": {
+    "status": 403,
+    "body": {
+     "detail": "Four-eyes rule: another technician must approve this run"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "other technician approves real reset (secret shown once, redacted here)",
+   "as": "technician2",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/1/approve",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "run": {
+      "id": 1,
+      "mission_id": 1,
+      "mission_name": "Password Reset",
+      "tier": 3,
+      "status": "completed",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Domain controller reachable: DC01.corp.local"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "Account jdoe@corp.local found, enabled, not privileged. A new temporary password will be generated."
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pass",
+        "detail": "Password reset. The temporary password is shown once to the approver; the user must change it at next sign-in."
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pass",
+        "detail": "Re-read state: change at next sign-in is enforced"
+       }
+      ],
+      "params": {
+       "email": "jdoe@corp.local",
+       "verified": "Called back on the number on file"
+      },
+      "plan": "Server-generated temporary password set, change at next sign-in enforced",
+      "ticket_id": 1,
+      "dry_run": false,
+      "created_at": "<ts>",
+      "finished_at": "<ts>",
+      "minutes_saved": 10,
+      "secret": {
+       "label": "Temporary password",
+       "value": "<redacted:16 chars>",
+       "shown_once": true
+      }
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "get_run afterwards has no secret",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/runs/1",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "run": {
+      "id": 1,
+      "mission_id": 1,
+      "mission_name": "Password Reset",
+      "tier": 3,
+      "status": "completed",
+      "steps": [
+       {
+        "n": 1,
+        "name": "Health check",
+        "status": "pass",
+        "detail": "Domain controller reachable: DC01.corp.local"
+       },
+       {
+        "n": 2,
+        "name": "State verification",
+        "status": "pass",
+        "detail": "Account jdoe@corp.local found, enabled, not privileged. A new temporary password will be generated."
+       },
+       {
+        "n": 3,
+        "name": "Execution",
+        "status": "pass",
+        "detail": "Password reset. The temporary password is shown once to the approver; the user must change it at next sign-in."
+       },
+       {
+        "n": 4,
+        "name": "Post-check",
+        "status": "pass",
+        "detail": "Re-read state: change at next sign-in is enforced"
+       }
+      ],
+      "params": {
+       "email": "jdoe@corp.local",
+       "verified": "Called back on the number on file"
+      },
+      "plan": "Server-generated temporary password set, change at next sign-in enforced",
+      "ticket_id": 1,
+      "dry_run": false,
+      "created_at": "<ts>",
+      "finished_at": "<ts>",
+      "minutes_saved": 10
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "second approve refused",
+   "as": "technician2",
+   "request": {
+    "method": "POST",
+    "path": "/api/runs/1/approve",
+    "body": null
+   },
+   "response": {
+    "status": 409,
+    "body": {
+     "detail": "This run is not waiting for approval"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "audit verify",
+   "as": "lead",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit/verify",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "checked": 13,
+     "broken_at": null,
+     "head": "271e7039612ec07df11197a2c488af3eefb577332c9d34c0c03cb2b3d998896d"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production",
+   "name": "audit actions after real reset",
+   "as": "technician",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit?limit=100",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "actions": [
+      "SYSTEM_INIT",
+      "USER_CREATED",
+      "USER_CREATED",
+      "USER_CREATED",
+      "LOGIN",
+      "LOGIN",
+      "LOGIN",
+      "TICKET_CREATED",
+      "MISSION_START",
+      "MISSION_AWAITING_APPROVAL",
+      "MISSION_APPROVED",
+      "MISSION_DONE",
+      "CREDENTIAL_ISSUED"
+     ]
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production-config",
+   "name": "production starts with FOUR_EYES=0, PS_BYPASS=1, COOKIE_SECURE=0",
+   "as": "none",
+   "request": {
+    "method": "GET",
+    "path": "/api/health",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "status": "ok"
+    }
+   },
+   "note": "current behaviour: no start-up failure (owner decision 4 requires one)"
+  },
+  {
+   "group": "production-config",
+   "name": "login cookie secure flag when COOKIE_SECURE=0 over http",
+   "as": "none",
+   "request": {
+    "method": "POST",
+    "path": "/api/login",
+    "body": null
+   },
+   "response": {
+    "status": 200,
+    "body": {
+     "user_role": "technician"
+    }
+   },
+   "note": ""
+  },
+  {
+   "group": "production-config",
+   "name": "missing audit key fails start-up check",
+   "as": "none",
+   "request": {
+    "method": "-",
+    "path": "check_config()",
+    "body": null
+   },
+   "response": {
+    "status": 1,
+    "body": {
+     "stderr_has_CONFIG_ERROR": true
+    }
+   },
+   "note": ""
+  }
+ ]
+}

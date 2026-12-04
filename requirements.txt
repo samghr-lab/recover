@@ -1,0 +1,5 @@
+# main.py uses Starlette + Pydantic directly (both are installed automatically by `pip install fastapi`,
+# so if you already have FastAPI you do not need to install anything else).
+starlette>=0.37
+pydantic>=2.5
+uvicorn>=0.29

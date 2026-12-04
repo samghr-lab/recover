@@ -1,0 +1,126 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Common headers. Per-section rules below never repeat these names, so nothing overrides anything.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+# Self-service (/fix): strict security, no microphone.
+[[headers]]
+  for = "/fix/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/fix/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/fix/VeloDesk-Agent.ps1"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Content-Disposition = "attachment; filename=VeloDesk-Agent.ps1"
+    Cache-Control = "no-cache"
+
+
+# CSP for the marketing home, legal pages, audit and demo (no third-party code).
+[[headers]]
+  for = "/"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; form-action 'self'"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+[[headers]]
+  for = "/fr/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; form-action 'self'"
+[[headers]]
+  for = "/ar/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; form-action 'self'"
+[[headers]]
+  for = "/legal/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; form-action 'self'"
+[[headers]]
+  for = "/audit/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; form-action 'none'"
+[[headers]]
+  for = "/demo/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; form-action 'none'"
+[[headers]]
+  for = "/migration/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    Referrer-Policy = "no-referrer"
+[[headers]]
+  for = "/health/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com; form-action 'none'"
+
+# Interview coach (/coach): needs the microphone for voice answers.
+# CSP is shipped as REPORT-ONLY first (violations show in the browser console, nothing is blocked). To ENFORCE it, after a clean staging run, rename the
+# header below to Content-Security-Policy (same value). To roll back: delete the CSP line (or rename it back) and redeploy. See RUNBOOK-AR.txt.
+# style-src-attr 'unsafe-inline' is a leftover allowance for style attributes; the Coach pages no longer contain any, so it can be removed later.
+[[headers]]
+  for = "/coach/*"
+  [headers.values]
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), geolocation=(), microphone=(self)"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy-Report-Only = "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'"
+
+# Home page and B2B area.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[redirects]]
+  from = "/b2b"
+  to = "/#business"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/b2b/"
+  to = "/#business"
+  status = 302
+  force = true
+
+[[headers]]
+  for = "/demo/*"
+  [headers.values]
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/health/Collect-VeloDesk.ps1"
+  [headers.values]
+    Content-Disposition = "attachment; filename=Collect-VeloDesk.ps1"
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/health/*"
+  [headers.values]
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Kill-switch for the old standalone service worker (see public/sw.js).
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

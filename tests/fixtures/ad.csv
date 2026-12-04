@@ -1,0 +1,11 @@
+SamAccountName,UserPrincipalName,Enabled,LastLogonDate,PasswordLastSet,PasswordNeverExpires,Manager,Department,Privileged
+alice,alice@corp.local,True,05/11/2026 08:00,01/01/2026 00:00,False,boss,IT,False
+bob,bob@corp.local,False,01/09/2026 08:00,01/01/2026 00:00,False,boss,IT,False
+carol,carol@corp.local,True,20/04/2026 08:00,01/01/2026 00:00,False,boss,Sales,False
+dave,dave@corp.local,True,20/07/2026 08:00,01/01/2026 00:00,False,boss,IT,True
+erin,erin@corp.local,True,20/04/2026 08:00,01/01/2026 00:00,False,boss,HR,False
+gina,gina@corp.local,True,01/11/2026 08:00,01/01/2026 00:00,True,,HR,False
+ivan,svc-backup@corp.local,True,01/11/2026 08:00,01/01/2026 00:00,False,boss,IT,False
+judy,judy@corp.local,True,3/15/2026 8:30:00 AM,1/1/2026 12:00:00 AM,False,boss,IT,False
+kim,kim@corp.local,True,not-a-date,01/01/2026 00:00,False,boss,IT,False
+lou,lou@corp.local,True,04/05/2026 08:00,01/01/2026 00:00,False,boss,IT,False

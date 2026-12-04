@@ -1,0 +1,90 @@
+{
+  "schema": "velodesk-ticket/1",
+  "status": "new",
+  "createdAt": "2026-11-09T10:00:00.000Z",
+  "reporterRef": "emp-17",
+  "reportedByEmployee": {
+    "description": "My PC has no internet since this morning",
+    "conversation": [
+      {
+        "role": "ai",
+        "text": "Wi-Fi or cable?"
+      },
+      {
+        "role": "user",
+        "text": "Wi-Fi. Three colleagues have the same problem and I cannot work at all"
+      }
+    ]
+  },
+  "diagnostics": {
+    "scanLines": [
+      "OS: Windows 11",
+      "Ping gateway ok: False",
+      "DNS resolve ok: True"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "confirmed",
+      "text": "Ping gateway ok: False",
+      "source": {
+        "type": "scan_line",
+        "quote": "Ping gateway ok: False"
+      },
+      "id": "e1"
+    },
+    {
+      "kind": "probable",
+      "text": "Wi-Fi access point or gateway problem",
+      "confidence": "medium",
+      "source": {
+        "type": "ai"
+      },
+      "id": "e2"
+    },
+    {
+      "kind": "unknown",
+      "text": "Router model",
+      "source": {
+        "type": "none"
+      },
+      "id": "e3"
+    }
+  ],
+  "hypotheses": [
+    {
+      "kind": "probable",
+      "text": "Wi-Fi access point or gateway problem",
+      "confidence": "medium",
+      "source": {
+        "type": "ai"
+      },
+      "id": "e2"
+    }
+  ],
+  "actionsTried": [
+    {
+      "fixId": "dns",
+      "proposedBy": "ai",
+      "approval": "not_required",
+      "ran": true,
+      "verification": "not_verified"
+    }
+  ],
+  "category": "Network / Internet",
+  "suggestedPriority": {
+    "label": "suggested",
+    "basis": "rubric",
+    "level": "High",
+    "rationale": [
+      "the employee cannot work at all"
+    ],
+    "unknownInputs": [],
+    "aiOpinion": "High"
+  },
+  "notChecked": [
+    "Router logs"
+  ],
+  "aiAssist": "ok",
+  "evidenceNotes": []
+}
