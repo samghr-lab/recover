@@ -1,0 +1,56 @@
+# Endpoint Agent checks. The Windows job is the FIRST place the Windows-only parts of the Agent (CNG key, restore point, service guard) ever run: until it has run green, nothing says they work.
+# Manual or on changes to the Agent and the contract. No deployment, no secrets, read-only token.
+name: endpoint-agent
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["agent/**", "lib/fix/**", "lib/integrity/**", "lib/authority/matrix.mjs", "tools/build-endpoint-agent.mjs", "tools/verify-agent-result.mjs", "tests/endpoint-agent.test.mjs", "tests/result-v3.test.mjs", ".github/workflows/endpoint-agent.yml"]
+  push:
+    branches: [main]
+    paths: ["agent/**", "lib/fix/**", "lib/integrity/**", "lib/authority/matrix.mjs", "tools/build-endpoint-agent.mjs", "tools/verify-agent-result.mjs", "tests/endpoint-agent.test.mjs", "tests/result-v3.test.mjs", ".github/workflows/endpoint-agent.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package.json   # there is no lockfile in this repo; the file is only the cache key. No npm install is needed: these tests use Node built-ins only.
+      - name: Agent data block is in step with lib/fix
+        run: node tools/build-endpoint-agent.mjs --check
+      - name: Parity tests under PowerShell 7 (pwsh, Windows)
+        shell: pwsh
+        env:
+          VELODESK_REQUIRE_PWSH: "1"
+        run: node --test tests/endpoint-agent.test.mjs tests/endpoint-scenarios.test.mjs tests/result-v3.test.mjs
+      - name: Parity tests under Windows PowerShell 5.1
+        shell: pwsh
+        env:
+          VELODESK_REQUIRE_PWSH: "1"
+          PWSH: powershell
+        run: node --test tests/endpoint-agent.test.mjs tests/endpoint-scenarios.test.mjs
+      - name: Windows-only tests (real CNG key, restore point, service guard, end to end)
+        shell: powershell
+        run: .\agent\endpoint\tests\Test-AgentWindows.ps1 -OutDir "$env:RUNNER_TEMP\vd-win"
+      - name: Verify the Windows-produced results with the server's own code
+        shell: pwsh
+        run: |
+          $d = "$env:RUNNER_TEMP\vd-win"
+          node tools/verify-agent-result.mjs "$d\cng-signed.json" "$d\pub.pem"
+          node tools/verify-agent-result.mjs "$d\e2e-cancel.json" "$d\enroll.json" --expect-status cancelled
+          node tools/verify-agent-result.mjs "$d\e2e-dns.json" "$d\enroll.json" --expect-status completed
+          node tools/verify-agent-result.mjs "$d\e2e-printer.json" "$d\enroll.json" --rule log_override --require-restore-evidence
+          node tools/verify-agent-result.mjs "$d\e2e-printer-block.json" "$d\enroll.json" --rule block --require-restore-evidence
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        if: always()
+        with:
+          name: vd-win-results
+          path: ${{ runner.temp }}\vd-win
+          retention-days: 7
