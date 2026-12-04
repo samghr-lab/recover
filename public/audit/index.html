@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid Health Check – VeloDesk IT</title>
+<meta name="description" content="Compare your on-premises Active Directory with Microsoft Entra ID. The analysis runs in your browser; no data is uploaded.">
+<meta name="theme-color" content="#06101E"><link rel="icon" href="/assets/icon-192.png">
+<link rel="stylesheet" href="/assets/velodesk.css">
+<style>
+.au h1{font-size:clamp(2rem,4.5vw,3rem);max-width:22ch}
+.au p{color:#C3D6E6}.au .mut{color:var(--mut)}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;margin:20px 0;backdrop-filter:blur(10px)}
+.box h2{font-size:1.25rem;margin:0 0 8px}
+.drops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.drop{min-width:0}.drop input[type=file]{width:100%;max-width:100%}
+.drop{border:1.5px dashed var(--line);border-radius:16px;padding:18px;text-align:center}
+.drop.ok{border-color:var(--em);border-style:solid}
+.drop strong{display:block;margin-bottom:6px}
+.drop input{max-width:100%}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.row label{font-size:.92rem;color:var(--mut)}
+.row input[type=number]{width:90px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px;font:inherit}
+.au button.b{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:11px 20px;background:var(--grad);color:#042030}
+.au button.g{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--ink)}
+.au button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:1.7rem;font-family:Inter,system-ui,sans-serif}
+.stat span{font-size:.85rem;color:var(--mut)}
+.tbl2{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.tbl2 table{border-collapse:collapse;width:100%;min-width:640px}
+.tbl2 th,.tbl2 td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:top}
+.tbl2 thead th{background:rgba(110,231,249,.07)}
+.sv{font-size:.76rem;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid;white-space:nowrap}
+.sv.high{color:#f87171;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+.sv.med{color:var(--am);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.sv.low{color:var(--mut);border-color:var(--line)}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.flt button{font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:transparent;color:var(--mut)}
+.flt button[aria-pressed=true]{background:var(--grad);color:#042030;border-color:transparent}
+.tag{font-size:.76rem;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid;margin-inline-end:6px}.tag.r{color:#34d399;border-color:rgba(52,211,153,.4)}.tag.u{color:var(--am);border-color:rgba(251,191,36,.4)}.tag.s{color:#a5b4fc;border-color:rgba(165,180,252,.4)}
+.covbox{border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:10px 0}.covbox p{margin:6px 0}
+.err{color:#f87171}[hidden]{display:none!important}
+@media(max-width:700px){.drops{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body class="au"><div class="wrap">
+<header><a class="brand" href="/"><img src="/assets/logo-96.png" alt="" width="38" height="38">Velo<b>Desk</b>&nbsp;IT</a>
+<nav><a href="/#products" data-i18n="back">← Back to VeloDesk IT</a>
+<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="fr" aria-pressed="false">FR</button><button data-lang="ar" aria-pressed="false">AR</button></div></nav></header>
+
+<main>
+<section class="hero" style="padding:40px 0 10px">
+ <h1 data-i18n="h">Hybrid health check: on-premises AD and Microsoft Entra ID together</h1>
+ <p class="mut" data-i18n="sub">Most identity risks sit in the gap between the two: an account disabled in Active Directory that still works in the cloud, admins nobody uses, licenses paid for people who left. Drop two exports and get a prioritized report.</p>
+ <p class="tags"><span class="tag r" data-i18n="tag_r">Real</span><span class="tag u" data-i18n="tag_u">Unverified</span> <span class="mut small" data-i18n="tag_note"></span></p>
+ <p><span class="chip" data-i18n="nodata">Nothing is uploaded. Files are read and analyzed inside your browser.</span></p>
+</section>
+
+<div class="box">
+ <h2 data-i18n="s1">1. Export your data (read-only)</h2>
+ <p data-i18n="s1p">Run our script on a domain-joined PC with an admin who can read users. It writes two CSV files to a folder on the Desktop. Read the script first: it only reads, and sends nothing anywhere.</p>
+ <p class="row"><a class="btn" href="/audit/VeloDesk-Export.ps1" download data-i18n="dl">Download the export script</a>
+ <span class="mut" data-i18n="s1n">Only have the cloud, or only the server? Upload just one file and you still get the checks that apply.</span></p>
+</div>
+
+<div class="box">
+ <h2 data-i18n="s2">2. Drop the files</h2>
+ <div class="drops">
+  <div class="drop" id="d-ad"><strong data-i18n="f_ad">Active Directory: ad-users.csv</strong><input type="file" id="f-ad" accept=".csv,text/csv"><div class="mut small" id="n-ad"></div></div>
+  <div class="drop" id="d-en"><strong data-i18n="f_en">Entra ID: entra-users.csv</strong><input type="file" id="f-en" accept=".csv,text/csv"><div class="mut small" id="n-en"></div></div>
+ </div>
+ <div class="row">
+  <label><span data-i18n="o_days">Dormant after (days)</span> <input type="number" id="days" value="90" min="30" max="365"></label>
+  <label><span data-i18n="o_cost">License cost per user per month</span> <input type="number" id="cost" value="" min="0" placeholder="—"></label>
+  <button class="b" id="run" disabled data-i18n="run">Analyze</button>
+  <button class="g" id="sample" data-i18n="sample">Try with sample data</button>
+ </div>
+ <p class="err" id="err" role="alert"></p>
+</div>
+
+<section id="out" hidden>
+ <div class="box">
+  <h2 data-i18n="rep">Report</h2>
+  <p id="tsim" hidden><span class="tag s" data-i18n="tag_s">Simulated</span> <span class="mut small" data-i18n="sim_note"></span></p>
+  <p class="mut small" id="dnote" hidden></p>
+  <div id="cov" class="covbox"></div>
+  <div class="stats" id="stats"></div>
+  <div class="flt" id="flt" role="group" aria-label="Filter"></div>
+  <div class="tbl2"><table><thead><tr><th data-i18n="c_sev">Severity</th><th data-i18n="c_chk">Check</th><th data-i18n="c_acc">Account</th><th data-i18n="c_det">Detail</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="row"><button class="g" id="csv" data-i18n="exp">Download findings (CSV)</button><button class="g" onclick="window.print()" data-i18n="prt">Print or save as PDF</button></div>
+  <p class="mut small" data-i18n="disc">This is a first-pass screening from exported data, not a full audit. License savings are an estimate from the cost you entered. Every finding should be reviewed by an engineer before acting.</p>
+ </div>
+ <div class="box"><h2 data-i18n="cta_h">Want an engineer to review it with you?</h2>
+  <p data-i18n="cta_p">Send us the findings (anonymized if you prefer) and we will go through them together, as part of a free IT audit.</p>
+  <a class="btn" href="/#contact" data-i18n="cta_a">Book a free IT audit</a></div>
+</section>
+</main>
+<footer><span data-i18n="foot">© 2026 VeloDesk IT · Runs in your browser, no data leaves your computer.</span> · <a href="/legal/">Privacy and Terms</a></footer>
+</div>
+<script src="/audit/analysis.js"></script><script src="/audit/audit.js"></script></body></html>

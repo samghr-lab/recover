@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mission Console Demo – VeloDesk IT</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="icon" href="/assets/icon-192.png">
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.top a{color:var(--accent);text-decoration:none;font-weight:600}.brand{display:flex;align-items:center;gap:10px;font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:1.25rem;color:var(--text)!important}.brand b{color:#6EE7F9}
+:root{--bg:#06101E;--card:rgba(14,30,52,.72);--text:#E8F1F5;--muted:#9FB7C4;--border:rgba(110,231,249,.18);--accent:#2FB4D6;--danger:#f87171;--ok:#34D399;--warn:#FBBF24;--chip:rgba(110,231,249,.08);--term:#050c17;--term-t:#cbd5e1;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(47,180,214,.22),transparent 60%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:20px;margin:0}h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+h2{font-size:16px;margin:0 0 12px}
+.badge{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.notice{background:var(--chip);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat b{display:block;font-size:26px}.stat span{font-size:12px;color:var(--muted)}
+button,select,input{font:inherit;color:inherit}
+.btn{background:linear-gradient(135deg,#6EE7F9,#2FB4D6);color:#042030;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:var(--danger)}
+input[type=text],select,input[type=number]{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.tab{border:1px solid var(--border);background:transparent;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
+.tab[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.m{text-align:start;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer}
+.m:hover,.m:focus-visible{border-color:var(--accent);outline:none}
+.m.d:hover{border-color:var(--danger)}
+.m b{display:block}.m span{font-size:12px;color:var(--muted)}
+.m .tag{display:inline-block;margin-top:6px;font-size:11px;color:var(--danger);font-weight:600}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.two{grid-template-columns:1.1fr .9fr}}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;color:var(--muted);font-size:12px;font-weight:600;padding:6px}
+.tbl td{padding:8px 6px;border-top:1px solid var(--border)}
+.tbl tr[aria-selected="true"]{background:var(--chip)}
+.tbl tr{cursor:pointer}
+.scroll{overflow-x:auto}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}
+#log{background:var(--term);color:var(--term-t);font-family:ui-monospace,Consolas,monospace;font-size:12px;border-radius:10px;padding:12px;height:280px;overflow-y:auto}
+#log p{margin:0 0 6px;word-break:break-word}
+#log .c{color:#7dd3fc}#log .s{color:#6ee7b7}#log .w{color:#fcd34d}#log .t{color:#64748b}
+.roi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.roi label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.res{font-size:28px;font-weight:700;color:var(--ok)}
+dialog{background:#0c1a2e;color:var(--text);border:1px solid var(--border);border-radius:14px;max-width:540px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.tbl button{padding:3px 10px;font-size:12px;margin-inline-start:8px}.tbl button:disabled{opacity:.4;cursor:not-allowed}
+#toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.on{opacity:1}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="brand" href="/"><img src="/assets/logo-96.png" alt="" width="34" height="34">Velo<b>Desk</b>&nbsp;IT</a><a href="/#console">← Back to VeloDesk IT</a></div>
+<header>
+  <h1>🤖 Mission console <span style="font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid rgba(165,180,252,.5);color:#a5b4fc;vertical-align:middle">Simulated</span><small>Hybrid service desk automation · AD DS + Microsoft Entra ID</small></h1>
+  <div class="row"><label style="font-size:12px;color:var(--muted)" for="role">Signed in as</label><select id="role" style="width:auto"><option value="tech.01">Technician</option><option value="lead.01">Team lead (approver)</option></select><span class="badge">DEMO · simulated data</span></div>
+</header>
+
+<div class="notice">How to use: <b>1)</b> pick an employee, <b>2)</b> click a mission (or type a request), <b>3)</b> watch the log. This is a prototype: no real connection to Active Directory, Entra ID or Intune, and nothing is changed. High-risk actions need a second person: submit as Technician, then switch to Team lead to approve.</div>
+
+<div class="stats">
+  <div class="card stat"><b id="sMissions">0</b><span>Missions run this session</span></div>
+  <div class="card stat"><b id="sTotal">0</b><span>Missions available</span></div>
+  <div class="card stat"><b id="sRisk">0</b><span>Need approval (high risk)</span></div>
+  <div class="card stat"><b id="sPend">0</b><span>Pending approvals</span></div>
+</div>
+
+<div class="card">
+  <h2>1. Select an employee</h2>
+  <input type="text" id="usearch" placeholder="Search employees…" aria-label="Search employees" style="margin-bottom:10px">
+  <div class="scroll"><table class="tbl" id="users"><thead><tr><th>Account</th><th>Department / OU</th><th>Device status</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="card">
+  <h2>2. Choose a mission</h2>
+  <input type="text" id="search" placeholder="Search: MFA, GPO, mailbox, BitLocker…" aria-label="Search missions">
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>3. Activity log</h2>
+    <div id="log" role="log" aria-live="polite"></div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="ask" placeholder="Or type a request: “unlock account”, “reset MFA”…" aria-label="Type a request" style="flex:1;min-width:180px">
+      <button class="btn" id="send">Send</button>
+      <button class="btn ghost" id="clear">Clear</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Savings estimator <small style="color:var(--muted);font-weight:400">(edit the assumptions)</small></h2>
+    <div class="roi">
+      <div><label for="emp">Employees: <b id="empL">95</b></label><input type="range" id="emp" min="20" max="500" value="95" style="width:100%"></div>
+      <div><label for="tpe">Tickets per employee / month</label><input type="number" id="tpe" value="0.8" min="0" step="0.1"></div>
+      <div><label for="auto">Share automated: <b id="autoL">40%</b></label><input type="range" id="auto" min="5" max="90" value="40" style="width:100%"></div>
+      <div><label for="mins">Minutes per ticket</label><input type="number" id="mins" value="12" min="1"></div>
+      <div><label for="rate">Support cost per hour ($)</label><input type="number" id="rate" value="15" min="1"></div>
+    </div>
+    <p style="margin:14px 0 0;color:var(--muted);font-size:13px">Estimated monthly saving</p>
+    <div class="res" id="saved">$0</div>
+    <p style="margin:0;font-size:13px;color:var(--muted)" id="hours"></p>
+    <p style="margin:8px 0 0;font-size:12px;color:var(--muted)">Formula: employees × tickets × share automated × minutes ÷ 60 × hourly cost. It is an estimate, not a measured result.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>4. Audit trail &amp; approvals</h2>
+  <div class="scroll"><table class="tbl" id="audit"><thead><tr><th>Time</th><th>Ticket</th><th>Mission</th><th>Target</th><th>Requested by</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <p id="auditEmpty" style="color:var(--muted);font-size:13px">No actions yet. Every mission you run is recorded here.</p>
+</div>
+<footer>VeloDesk IT · live demo · all data is simulated · <a href="/#console" style="color:var(--accent)">Back to the site</a> · <a href="/legal/">Privacy and Terms</a></footer>
+</div>
+
+<div id="toast" role="status"></div>
+<dialog id="dlg">
+  <h2 id="dlgT">Review</h2>
+  <p id="dlgP" style="color:var(--muted);margin-top:0"></p>
+  <div id="dlgF"></div>
+  <label for="tk" style="font-size:12px;color:var(--muted);display:block;margin-top:8px">Ticket number (required)</label>
+  <input type="text" id="tk" placeholder="INC-10234">
+  <label id="vrow" style="display:none;margin-top:10px;font-size:13px"><input type="checkbox" id="vf" style="width:auto"> I verified the requester’s identity (callback, manager or ID check)</label>
+  <p style="font-size:12px;color:var(--muted);margin:12px 0 4px">Dry run: this is what would execute</p>
+  <pre id="prev" style="background:var(--term);color:var(--term-t);padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:0"></pre>
+  <p id="err" class="bad" style="font-size:13px;margin:8px 0 0"></p>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="no">Cancel</button><button class="btn" id="yes">Run</button></div>
+</dialog>
+
+<script src="/demo/demo.js"></script>
+</body>
+</html>

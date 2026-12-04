@@ -1,0 +1,43 @@
+{
+ "schema": "velodesk-manifest/1",
+ "version": 2,
+ "builtAt": "2026-11-23T22:08:31.476Z",
+ "files": {
+  "netlify/functions/_catalog.js": {
+   "sha256": "74049fdb77b3ca7a986788fd5fbe38ee29d57c13e4f4d4df4a2ba75583a0fcdb",
+   "size": 489
+  },
+  "public/ar/index.html": {
+   "sha256": "f13be01b8fc5efec91e155e3b05b0c346d8a9ed754d4e42ea29902f9273e8ddc",
+   "size": 29091
+  },
+  "public/audit/VeloDesk-Export.ps1": {
+   "sha256": "999bd6be0acbca4dee88de18d45c2fea218730a2763132a61903cb31ff886037",
+   "size": 3371
+  },
+  "public/fix/VeloDesk-Agent.ps1": {
+   "sha256": "7f4aa8b18fc9940a252123c6440d6709ec8c5ad9abbf288c74f935cc71707cdd",
+   "size": 6960
+  },
+  "public/fix/catalog.js": {
+   "sha256": "b761d4f424f0e1d4c8fa12a16b50f43cbea252cc461d0189a4db6e6787f58663",
+   "size": 980
+  },
+  "public/fix/integrity.js": {
+   "sha256": "f3be928043c8eb54bc81c94088a45caace3e6b2088c72dda66c3ed4aaa1fc0b5",
+   "size": 3735
+  },
+  "public/fr/index.html": {
+   "sha256": "16e96a617aa1a20188e3b6e720cd255432306de49b91334f5784a85e0d6cc1ce",
+   "size": 26093
+  },
+  "public/health/Collect-VeloDesk.ps1": {
+   "sha256": "9ff71d76f618b9f424aae899278e4246779629197fe9fb73c8486d944b11565a",
+   "size": 4113
+  },
+  "public/health/fixes.js": {
+   "sha256": "fec3197b7bb9e4c87203c67e29573dc7ad8579c8c7c6403a427827a97eb1700a",
+   "size": 9404
+  }
+ }
+}

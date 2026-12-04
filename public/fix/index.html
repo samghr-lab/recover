@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeloDesk IT – Find the exact problem. Fix it safely.</title>
+<meta name="description" content="Free AI-powered Windows troubleshooting, a safe read-only scan agent, and free remote help.">
+<meta name="theme-color" content="#06101E"><link rel="manifest" href="/fix/manifest.json">
+<link rel="icon" type="image/png" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="stylesheet" href="/assets/velodesk.css">
+</head><body>
+<div class="wrap">
+<header>
+ <a class="brand" href="/"><img src="/assets/logo-96.png" alt="VeloDesk IT logo" width="38" height="38">Velo<b>Desk</b>&nbsp;IT</a>
+ <nav><a href="/coach/" data-i18n="nav_coach">Interview coach</a><a href="/#business" data-i18n="nav_b2b">For business</a><a href="/fix/privacy.html" data-i18n="nav_privacy">Privacy</a>
+  <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="ar">AR</button></div></nav>
+</header>
+
+<section class="hero">
+ <div>
+  <h1 data-i18n="hero_h">Find the exact problem. Fix it safely.</h1>
+  <p class="sub" data-i18n="hero_p"></p>
+  <div class="cta"><a class="btn" href="#diag" data-i18n="cta1">Start diagnosing</a><a class="btn alt" href="#help" data-i18n="cta2">Free remote help</a></div>
+  <div class="chips"><span class="chip" data-i18n="chip1"></span><span class="chip" data-i18n="chip2"></span><span class="chip" data-i18n="chip3"></span></div>
+ </div>
+ <div class="art"><img src="/assets/logo-256.png" alt="VeloDesk IT shield logo" width="340" height="340"></div>
+</section>
+
+<section class="panel" id="diag">
+ <div class="ptop"><h2 data-i18n="diag_h">What's wrong with your PC?</h2>
+  <div class="bar"><span class="cred"><span data-i18n="credits_label">Free AI credits left</span> <span class="pill" id="credits">10 / 10</span></span><button class="btn" id="more" data-i18n="more">Get more credits</button><button class="btn alt" id="reset" data-i18n="restart">Start over</button></div></div>
+ <div id="start">
+  <div class="grid" id="symptoms"></div>
+  <p class="or" data-i18n="or">Or describe it in your own words</p>
+  <div class="ask"><input id="txt" maxlength="300" data-i18n-ph="ph" aria-label="Problem"><button class="btn" id="go" data-i18n="diagnose">Diagnose</button></div>
+ </div>
+ <div id="chat" aria-live="polite"></div>
+</section>
+
+<section class="how" aria-labelledby="how-h"><h2 id="how-h" class="hide" data-i18n="how_h">How it works</h2>
+ <div><b>1</b><h3 data-i18n="s1t"></h3><p data-i18n="s1d"></p></div>
+ <div><b>2</b><h3 data-i18n="s2t"></h3><p data-i18n="s2d"></p></div>
+ <div><b>3</b><h3 data-i18n="s3t"></h3><p data-i18n="s3d"></p></div>
+</section>
+
+<section class="panel" id="scan">
+ <h2 data-i18n="scan_h"></h2><p data-i18n="scan_p"></p>
+ <ol>
+  <li><a class="btn" href="/fix/VeloDesk-Agent.ps1" download data-i18n="dl_agent">Download VeloDesk-Agent.ps1</a></li>
+  <li><span data-i18n="sha_p"></span><pre id="sha"></pre></li>
+  <li><span data-i18n="smart_p"></span>
+   <div class="ss" aria-label="Windows SmartScreen guide">
+    <div class="win"><h4>Windows protected your PC</h4>Microsoft Defender SmartScreen prevented an unrecognized app from starting.<br><span class="lnk hl">More info</span></div>
+    <div class="win"><h4>Windows protected your PC</h4>App: VeloDesk-Agent.ps1<br>Publisher: Unknown<br><br><span class="btnrun hl">Run anyway</span></div>
+    <div class="win"><h4>PowerShell</h4>VeloDesk will do this: ...<br>Type YES to run it<br><span class="hl">YES</span></div>
+   </div></li>
+  <li><span data-i18n="run_p"></span><pre id="cmd-scan"></pre><button class="btn alt" id="cp-scan" data-i18n="copy_cmd">Copy command</button></li>
+  <li data-i18n="paste_p"></li>
+ </ol>
+ <textarea id="rep" rows="6" data-i18n-ph="paste_ph" aria-label="Scan report"></textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" id="an" data-i18n="analyze">Analyze report</button></div>
+</section>
+
+<section class="panel" id="help">
+ <h2 data-i18n="help_h"></h2><p data-i18n="help_p"></p>
+ <h3 data-i18n="any_h"></h3>
+ <ol><li><a class="btn" id="any" target="_blank" rel="noopener noreferrer" data-i18n="any_dl">Download AnyDesk</a></li><li data-i18n="any_1"></li><li data-i18n="any_2"></li><li data-i18n="any_3"></li></ol>
+ <h3 data-i18n="id_h"></h3>
+ <div class="row"><input id="ad" inputmode="numeric" maxlength="14" dir="ltr" data-i18n-ph="id_ph" aria-label="AnyDesk ID"></div>
+ <div class="row" style="margin-top:8px"><textarea id="nt" rows="2" maxlength="300" data-i18n-ph="nt_ph" aria-label="Notes"></textarea></div>
+ <h3 data-i18n="legal_h"></h3><div class="legal" id="legal" tabindex="0"></div>
+ <label class="chk"><input type="checkbox" id="consent"><span data-i18n="consent"></span></label>
+ <div class="row"><button class="btn" id="hand" disabled data-i18n="handoff">Copy details and open LinkedIn</button></div>
+ <p class="note" data-i18n="nopii">Do not type passwords or personal information.</p>
+ <p class="note" data-i18n="winnote">Steps are for Windows. Run commands at your own risk: back up your files and create a restore point first.</p>
+ <p class="note" id="hmsg" aria-live="polite"></p>
+</section>
+
+<section class="panel" id="hist" aria-labelledby="hist-h">
+ <h2 id="hist-h" data-i18n="hist_h">My diagnostic history</h2><p class="note" data-i18n="hist_note"></p>
+ <div id="hist-list"></div>
+ <div class="row"><button class="btn alt" id="hist-export" type="button" data-i18n="hist_export">Export (JSON)</button><button class="btn alt" id="hist-clear" type="button" data-i18n="hist_clear">Delete all</button></div>
+ <p class="note" id="hist-msg" aria-live="polite"></p>
+</section>
+
+<footer><img src="/assets/logo-96.png" alt="" width="28" height="28"><span data-i18n="foot"></span><a href="/fix/privacy.html" data-i18n="nav_privacy">Privacy</a> · <a href="/legal/">Privacy and Terms</a></footer>
+</div>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="m-h">
+ <div class="mbox">
+  <button class="x" id="close" type="button" aria-label="Close">×</button>
+  <img class="mlogo" src="/assets/logo-96.png" alt="" width="56" height="56">
+  <h2 id="m-h" data-i18n="unlock_h"></h2>
+  <p data-i18n="unlock_p"></p>
+  <p class="note hide" id="lockmsg" aria-live="polite"></p>
+  <div class="soc stack" id="soc"></div>
+  <p class="pill" id="prog" aria-live="polite"></p>
+  <p class="note" data-i18n="unlock_note"></p>
+ </div>
+</div>
+<script src="/fix/catalog.js"></script>
+<script src="/fix/integrity.js"></script>
+<script src="/fix/history.js"></script>
+<script src="/fix/app.js"></script></body></html>

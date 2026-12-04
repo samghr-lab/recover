@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Migration Readiness – VeloDesk IT</title>
+<meta name="description" content="Free cloud migration readiness check for on-premises Active Directory: score, blockers, phased roadmap and cost estimate. Runs in your browser; nothing is uploaded.">
+<meta name="theme-color" content="#06101E"><link rel="icon" href="/assets/icon-192.png">
+<link rel="stylesheet" href="/assets/velodesk.css">
+<style>
+.mg h1{font-size:clamp(2rem,4.5vw,3rem);max-width:24ch}.mg p{color:#C3D6E6}.mg .mut{color:var(--mut)}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;margin:20px 0;backdrop-filter:blur(10px)}
+.box h2{font-size:1.25rem;margin:0 0 8px}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.q b{display:block;margin-bottom:8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button,.g2{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font:600 .9rem inherit;font-family:inherit;cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--grad);color:#042030;border-color:transparent}
+.big{font-size:3rem;font-weight:800;line-height:1}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--grad)}
+.ph{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.showdur .ph{grid-template-columns:28px 200px 1fr 90px}.dur{display:none}.showdur .dur{display:block}
+.ph .tl{height:14px;border-radius:8px;background:rgba(255,255,255,.06);position:relative}.ph .tl i{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--grad)}
+.fl{margin:6px 0;padding-inline-start:20px}.fl li{margin:6px 0;color:#C3D6E6}
+.crit{color:#FF9B9B}.warn{color:#F5C26B}
+.cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.cost label{font-size:.82rem;color:var(--mut);display:block;margin-bottom:4px}
+.cost input{width:100%}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}.res div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px}.res b{display:block;font-size:1.5rem}
+@media(max-width:700px){.showdur .ph{grid-template-columns:28px 1fr}.showdur .ph .tl{grid-column:1/-1}}
+@media print{.opts,header,.noprint{display:none!important}}
+</style></head>
+<body class="mg"><div class="wrap">
+<header><a class="brand" href="/"><img src="/assets/logo-96.png" alt="" width="38" height="38">Velo<b>Desk</b>&nbsp;IT</a>
+<nav><a href="/#products" data-i18n="back">← Back to VeloDesk IT</a>
+<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="fr" aria-pressed="false">FR</button><button data-lang="ar" aria-pressed="false">AR</button></div></nav></header>
+<main>
+<section class="hero" style="padding:40px 0 10px">
+ <h1 data-i18n="h">Cloud migration readiness for on-premises Active Directory</h1>
+ <p class="mut" data-i18n="sub">Answer 14 questions about your setup. Get a readiness score, what to fix first, a phased roadmap and a cost estimate. Everything runs in your browser; nothing is sent or stored.</p>
+</section>
+<section class="box"><h2 data-i18n="s1">1. Your environment</h2><p class="mut small" data-i18n="csvn">This page works only from your answers. To check real data, use the AD and Entra export analyzer.</p><div id="qs"></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="go" data-i18n="go">Show my result</button><span class="mut" id="need"></span></div></section>
+<div id="out" hidden>
+ <section class="box"><h2 data-i18n="s2">2. Readiness</h2><div class="mut small" id="idxl"></div><div class="big" id="score"></div><div class="bar"><i id="barf"></i></div><p id="verdict"></p>
+  <details style="margin:8px 0"><summary data-i18n="how">How this is calculated</summary><p class="mut small" id="howp"></p></details>
+  <h3 data-i18n="fix">Fix first</h3><ul class="fl" id="fixl"></ul><h3 data-i18n="plan">Plan for</h3><ul class="fl" id="planl"></ul></section>
+ <section class="box"><h2 data-i18n="s3">3. Phased roadmap</h2><div id="road"></div><button class="g2 noprint" id="durb" type="button"></button><p class="mut small" id="roadn"></p></section>
+ <section class="box"><h2 data-i18n="s4">4. Cost and payback (edit the assumptions)</h2>
+  <div class="cost" id="costin"></div><div class="res" id="costout"></div><p class="mut small" data-i18n="costn">An estimate from your own numbers, not a quote. Licence prices and hours vary by country, plan and contract. Check current Microsoft prices before deciding.</p></section>
+ <section class="box noprint"><div class="row"><button class="btn" id="prt" data-i18n="prt">Print or save as PDF</button><a class="btn alt" href="/#contact" data-i18n="book">Book a free IT audit</a><a class="btn alt" href="/audit/" data-i18n="aud">Analyze my AD and Entra export</a></div></section>
+</div>
+</main>
+<footer><span data-i18n="foot">© 2026 VeloDesk IT · Runs in your browser. Nothing is sent to VeloDesk servers.</span> · <a href="/legal/">Privacy and Terms</a></footer>
+</div>
+<script src="/migration/migration.js"></script>
+</body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entra ID Health Check – VeloDesk IT</title>
+<meta name="description" content="Read-only Microsoft Entra ID health check. The analysis runs in your browser; nothing is uploaded.">
+<meta name="theme-color" content="#06101E"><link rel="icon" href="/assets/icon-192.png">
+<link rel="stylesheet" href="/assets/velodesk.css">
+<style>
+.au h1{font-size:clamp(2rem,4.5vw,3rem);max-width:22ch}.au p{color:#C3D6E6}.au .mut{color:var(--mut)}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;margin:20px 0;backdrop-filter:blur(10px)}
+.box h2{font-size:1.25rem;margin:0 0 8px}.box h3{font-size:1.05rem;margin:18px 0 6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.au button.g{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--ink)}
+.au button.b{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:11px 20px;background:var(--grad);color:#042030}
+.tbl2{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.tbl2 table{border-collapse:collapse;width:100%;min-width:680px}
+.tbl2 th,.tbl2 td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:top}.tbl2 thead th{background:rgba(110,231,249,.07)}
+.sv{font-size:.76rem;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid;white-space:nowrap}
+.sv.high,.sv.critical{color:#f87171;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}.sv.medium{color:var(--am);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}.sv.low,.sv.info{color:var(--mut);border-color:var(--line)}
+.st2{font-weight:700}.st2.fail{color:#f87171}.st2.pass{color:var(--em)}.st2.error,.st2.manual{color:var(--am)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:1.5rem;font-family:Inter,system-ui,sans-serif}.stat span{font-size:.84rem;color:var(--mut)}
+ol.top li{margin-bottom:10px}.err{color:#f87171}[hidden]{display:none!important}
+.warn{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.07);border-radius:14px;padding:12px 16px;color:var(--am)!important}
+</style><style>.mgrbox{background:rgba(110,231,249,.08);border-radius:10px;padding:10px 12px;margin-top:8px}@media print{.row .g{display:none}}</style></head>
+<body class="au"><div class="wrap">
+<header><a class="brand" href="/"><img src="/assets/logo-96.png" alt="" width="38" height="38">Velo<b>Desk</b>&nbsp;IT</a>
+<nav><a href="/#products" data-i18n="back">← Back to VeloDesk IT</a>
+<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="fr" aria-pressed="false">FR</button><button data-lang="ar" aria-pressed="false">AR</button></div></nav></header>
+<main>
+<section class="hero" style="padding:40px 0 10px">
+ <h1 data-i18n="h">Microsoft Entra ID health check</h1>
+ <p class="mut" data-i18n="sub">A read-only look at the settings and accounts that matter most: MFA, legacy sign-in, admins, dormant accounts and unused licenses. You get a short list of what to fix first.</p>
+ <p><span class="chip" data-i18n="nodata">Nothing is uploaded. The file is read and analyzed inside your browser.</span></p>
+ <p class="warn" data-i18n="early">Early version: the collector script has not yet been validated on many tenants. Review every finding before acting. This is not a security guarantee.</p>
+</section>
+<div class="box"><h2 data-i18n="sc_h">Scan your tenant now</h2>
+ <p data-i18n="sc_p">Sign in with a Microsoft work account. The scan takes a few seconds and the result is free.</p>
+ <p class="row"><button class="b" id="signin" data-i18n="sc_btn">Sign in with Microsoft and scan</button><span class="mut small" id="scanmsg"></span></p>
+ <p class="mut small" data-i18n="sc_role">Use a Global Administrator or Global Reader account. The first time, a Global Administrator must approve read-only access for your organization.</p>
+ <p class="mut small" data-i18n="sc_priv">Your browser talks to Microsoft directly. We never receive your data or your sign-in token. Closing the page erases everything. Only settings and account metadata are read, never mail, files or chats.</p>
+ <p class="err" id="err" role="alert"></p></div>
+<details class="box"><summary data-i18n="adv">Advanced: run the script yourself</summary>
+ <p data-i18n="s1p">Run our script in PowerShell with an administrator who has the Global Reader and Security Reader roles, and with the tenant owner's written authorization. It reads directory and policy settings only (never mail, files or chats), and writes facts.json on your computer.</p>
+ <p class="row"><a class="btn" href="/health/Collect-VeloDesk.ps1" download data-i18n="dl">Download the collector script</a></p>
+ <p class="mut small" data-i18n="s1n">Run:  .\\Collect-VeloDesk.ps1 -DeviceCode   (needs the Microsoft.Graph module). Keep facts.json private and delete it after use.</p>
+ <h3 data-i18n="s2">2. Open facts.json</h3>
+ <input type="file" id="f" accept=".json,application/json"><div class="mut small" id="fn"></div>
+ <div class="row"><button class="b" id="run" disabled data-i18n="run">Analyze</button><button class="g" id="sample" data-i18n="sample">Try with sample data</button></div></details>
+<section id="out" hidden><div class="box">
+ <h2 data-i18n="rep">Report</h2><p id="date" class="mut small"></p>
+ <h3 data-i18n="posture">Overall position</h3><p id="ptxt"></p>
+ <div class="stats" id="stats"></div>
+ <h3 data-i18n="top">Top 5 fixes</h3><ol class="top" id="top"></ol>
+ <div id="chainbox" hidden><h3 data-i18n="chains">Risks that are worse together</h3><ul id="chains"></ul></div>
+ <h3 data-i18n="all">All checks</h3>
+ <div class="tbl2"><table><thead><tr><th data-i18n="c_st">Status</th><th data-i18n="c_sev">Severity</th><th data-i18n="c_chk">Check</th><th data-i18n="c_det">Detail</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <div class="row"><button class="g" id="prtbtn" data-i18n="prt">Print or save as PDF</button></div>
+ <p class="mut small" id="foot"></p></div>
+ <div class="box"><h2 data-i18n="cta_h">Want an engineer to go through it with you?</h2><p data-i18n="cta_p">Send us the findings and we will review them together, as part of a free IT audit.</p><a class="btn" href="/#contact" data-i18n="cta_a">Book a free IT audit</a></div>
+</section></main>
+<footer><span data-i18n="foot2">© 2026 VeloDesk IT · Analysis runs in your browser. Nothing is sent to VeloDesk servers.</span> · <a href="/legal/">Privacy and Terms</a></footer>
+</div>
+<script src="/health/config.js"></script>
+<script src="/health/checks.js"></script>
+<script src="/health/graph.js"></script>
+<script src="/health/fixes.js"></script>
+<script src="/health/health.js"></script></body></html>

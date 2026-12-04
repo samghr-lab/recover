@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06101E">
+  <title>Velodesk IT AI Coach | Interview &amp; Language Coach</title>
+  <meta name="description" content="Velodesk IT AI Coach: practice job interviews out loud in 6 languages and get instant technical and language feedback. Free for everyone.">
+  <link rel="icon" href="/assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="/assets/velodesk.css">
+  <link rel="stylesheet" href="/coach/coach.css">
+</head>
+<body class="coach">
+<div class="wrap">
+  <header>
+    <a class="brand" href="/"><img src="/assets/logo-96.png" alt="VeloDesk IT logo" width="38" height="38">Velo<b>Desk</b>&nbsp;IT<span class="tagname">AI Coach</span></a>
+    <nav id="nav">
+      <a href="/fix/">Fix my PC</a>
+      <button data-tab="auth" class="guest-only">Sign in</button>
+      <button data-tab="practice" class="auth-only" hidden>Practice</button>
+      <button data-tab="progress" class="auth-only" hidden>Progress</button>
+      <button data-tab="about">About</button>
+      <button data-tab="feedback">Feedback</button>
+      <button id="logout" class="ghost auth-only" hidden>Log out</button>
+      <button id="logout-all" class="ghost auth-only" hidden>Log out on all devices</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- AUTH -->
+    <section id="auth" class="card narrow">
+      <h1>Ace your next interview.<br>Speak it. Fix it. Own it.</h1>
+      <p class="muted">Practice out loud in English, French, Arabic, Spanish, German or Japanese. Your AI coach plays the interviewer, scores your answer, corrects your language and teaches you the professional vocabulary employers expect.</p>
+      <p class="free">100% free for job seekers.</p>
+      <div class="tabs">
+        <button id="tab-register" class="active">Create account</button>
+        <button id="tab-login">Log in</button>
+      </div>
+      <form id="auth-form" autocomplete="on">
+        <label id="name-row">Name<input id="f-name" name="name" autocomplete="name" maxlength="60"></label>
+        <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input id="f-pass" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+        <label class="inline"><input type="checkbox" id="show-pass"> Show password</label>
+        <p class="small-note" id="forgot" hidden>Forgot your password? <a id="forgot-mail" href="#">Email us</a> (your account email is filled in for you) and we will send you a link to choose a new one. Check your Spam folder too.</p>
+        <button class="primary" id="auth-submit" type="submit">Create free account</button>
+        <p class="error" id="auth-error" role="alert"></p>
+        <p class="ok" id="auth-ok" role="status" hidden></p>
+      </form>
+      <p class="muted small center">Love free education? Follow us:</p>
+      <div class="social" data-social></div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="practice" hidden>
+      <div class="card">
+        <div class="grid4">
+          <label>Language
+            <select id="s-lang">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+              <option value="es">Español</option>
+              <option value="de">Deutsch</option>
+              <option value="ja">日本語</option>
+            </select>
+          </label>
+          <label>Role
+            <select id="s-role">
+              <optgroup label="IT &amp; Infrastructure">
+                <option>IT Support Technician L1</option>
+                <option selected>IT Support Technician L2</option>
+                <option>Help Desk / Service Desk Agent</option>
+                <option>System Administrator</option>
+                <option>Network Engineer</option>
+                <option>Cloud Engineer</option>
+                <option>DevOps Engineer</option>
+                <option>Cybersecurity Analyst</option>
+              </optgroup>
+              <optgroup label="Software Engineering">
+                <option>Frontend Developer</option>
+                <option>Backend Developer</option>
+                <option>Full Stack Developer</option>
+                <option>Mobile Developer</option>
+                <option>QA / Test Engineer</option>
+                <option>Data Analyst</option>
+              </optgroup>
+              <optgroup label="Management &amp; Business">
+                <option>Project Manager</option>
+                <option>Business / Systems Analyst</option>
+                <option>Product Manager</option>
+                <option>HR Manager / Recruiter</option>
+                <option>Operations Manager</option>
+              </optgroup>
+              <optgroup label="Finance &amp; Sales">
+                <option>Financial Analyst</option>
+                <option>Accountant</option>
+                <option>Digital Marketing Specialist</option>
+                <option>Sales Representative</option>
+                <option>Customer Service Representative</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Interviewer
+            <select id="s-persona">
+              <option value="recruiter">Professional Recruiter</option>
+              <option value="strict">Strict Tech Lead</option>
+              <option value="hr">Supportive HR</option>
+              <option value="angry">Angry Incident Client</option>
+            </select>
+          </label>
+          <label>Mode
+            <select id="s-mode">
+              <option value="mixed">Mixed</option>
+              <option value="behavioral">Behavioral (STAR)</option>
+              <option value="technical">Technical</option>
+              <option value="scenario">Incident / pressure scenario</option>
+              <option value="case">Branching case study</option>
+              <option value="faang">Big Tech strict mode (FAANG)</option>
+            </select>
+          </label>
+          <label>Level
+            <select id="s-level"><option value="easy">Junior</option><option value="medium" selected>Mid</option><option value="hard">Senior</option></select>
+          </label>
+          <label>Or type your own role
+            <input id="s-role-custom" maxlength="80" placeholder="e.g. Nurse, Electrician, Lawyer">
+          </label>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="s-follow" checked> Next question builds on my answer</label>
+          <label><input type="checkbox" id="s-weak" checked> Test my recurring weak spots (after 5 answers)</label>
+          <label><input type="checkbox" id="s-pressure"> Pressure mode: the coach interrupts me</label>
+        </div>
+        <p class="muted small">Do not say your real name, employer, phone number or any personal or confidential details in your answers. Use made-up examples. <a href="/coach/privacy.html">Privacy</a></p>
+        <button class="primary wide" id="start">Get my first question</button>
+        <p class="muted small" id="quota"></p>
+        <div class="bonus" id="bonus" hidden>
+          <p class="small-note"><b>🎁 Get more free requests:</b> follow us, then press "I followed". Each network adds <span id="bonus-n">5</span> requests per day.</p>
+          <div id="bonus-rows"></div>
+        </div>
+        <p class="small-note" id="voice-note" role="status" hidden></p>
+      </div>
+
+      <div id="stage" hidden>
+        <div class="qcard" id="qcard" aria-live="polite">
+          <div class="qhint">⟵ skip · swipe · answer ⟶</div>
+          <p class="followtag" id="followtag" hidden>↳ Follow-up based on your last answer</p>
+          <p id="qtext" dir="auto"></p>
+          <p class="tip" id="qtip" dir="auto"></p>
+          <div class="qactions">
+            <button class="ghost" id="listen">🔊 Listen</button>
+            <button class="ghost" id="skip">Skip</button>
+          </div>
+        </div>
+
+        <div class="recorder card">
+          <div class="interrupt" id="interrupt" role="alert" hidden dir="auto"></div>
+          <button id="mic" class="mic" aria-label="Tap to record your answer">
+            <span class="mic-icon">🎤</span>
+            <span id="mic-label">Tap to answer</span>
+          </button>
+          <div class="meters"><span id="timer">0:00</span><span id="live-words">0 words</span><span id="live-fillers">0 fillers</span><span id="live-pauses">0 pauses</span></div>
+          <textarea id="transcript" rows="5" dir="auto" placeholder="Your answer appears here as you speak. You can also type or edit it."></textarea>
+          <p class="muted small" id="no-speech" hidden>Voice input is not supported in this browser. Use Chrome, Edge or Safari, or type your answer.</p>
+          <button class="primary wide" id="submit">Get feedback</button>
+          <p class="error" id="coach-error" role="alert"></p>
+        </div>
+      </div>
+
+      <div id="loading" class="card center" hidden><div class="spinner"></div><p>Your coach is reviewing your answer…</p></div>
+
+      <div id="result" hidden></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="progress" hidden></section>
+
+    <!-- ABOUT -->
+    <section id="about" hidden>
+      <div class="card about">
+        <img class="about-logo" src="/assets/logo-256.png" alt="Velodesk IT logo" width="120" height="120">
+        <h1>Velodesk IT AI Coach</h1>
+        <p class="lead">A free AI coach that helps you pass job interviews and speak professionally, in English, French, Arabic, Spanish, German or Japanese.</p>
+
+        <h2>Our mission</h2>
+        <p>Good interview preparation and language practice should not depend on how much money you have. Velodesk IT builds free learning tools so more people, everywhere, can get the job they deserve.</p>
+
+        <h2>How it works</h2>
+        <ul class="clean">
+          <li><b>Speak.</b> The AI interviewer asks a question out loud. You answer with your voice (or type).</li>
+          <li><b>Get feedback.</b> Technical score, language score, corrections, professional vocabulary and a stronger version of your answer.</li>
+          <li><b>Keep improving.</b> The coach remembers your weak spots, asks follow-up questions and builds a PDF progress report.</li>
+        </ul>
+
+        <h2>Support us for free</h2>
+        <p>You don't need to pay anything. The best way to help is to <b>follow us</b>, share the platform with a friend, and tell us what to improve. More followers help us keep growing free education for everyone.</p>
+        <div class="social" data-social></div>
+        <p class="center"><button class="primary" data-go="feedback">Send feedback</button></p>
+
+        <h2>Good to know</h2>
+        <p class="muted">The coach is an AI and can make mistakes. Use its feedback as guidance, not as a guarantee of any hiring result. Your answers are stored privately in your account. To write the feedback, they are sent to an AI provider (Google Gemini and, when it is busy, a backup provider), so please do not include passwords or confidential employer information.</p>
+        <p class="muted" lang="fr">Velodesk IT AI Coach est un coach IA gratuit pour préparer vos entretiens et progresser à l'oral. Soutenez-nous gratuitement : suivez-nous sur les réseaux sociaux et partagez la plateforme.</p>
+      </div>
+    </section>
+
+    <!-- RESET PASSWORD (opened by the link we send) -->
+    <section id="reset" hidden>
+      <div class="card narrow">
+        <h2>Choose a new password</h2>
+        <form id="reset-form">
+          <label>New password<input id="r-pass" type="password" autocomplete="new-password" minlength="8" maxlength="100" required placeholder="At least 8 characters"></label>
+          <label class="inline"><input type="checkbox" id="r-show"> Show password</label>
+          <button class="primary wide" type="submit">Save new password</button>
+          <p class="error" id="reset-error" role="alert"></p>
+          <p class="ok" id="reset-ok" role="status" hidden>✅ Password changed. You can log in now.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- VERIFY (opened by the QR code / link on a PDF report) -->
+    <section id="verify" hidden>
+      <div class="card narrow center">
+        <div id="verify-body"><div class="spinner"></div></div>
+        <button class="primary wide" data-go="practice">Practice your own interview, free</button>
+      </div>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section id="feedback" hidden>
+      <div class="card narrow">
+        <h1>Help us improve</h1>
+        <p class="muted">Something broken, confusing or missing? Tell us. Every message is read.</p>
+        <form id="fb-form">
+          <label>What is it about?
+            <select id="fb-type">
+              <option value="bug">Something is not working</option>
+              <option value="quality">The AI feedback was wrong or weak</option>
+              <option value="idea">Idea / feature request</option>
+              <option value="praise">I like it</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Your message
+            <textarea id="fb-msg" rows="6" maxlength="1500" required placeholder="What happened? What did you expect? Which language, role and mode were you using?"></textarea>
+          </label>
+          <label>Email or social handle (optional, only if you want a reply)
+            <input id="fb-contact" maxlength="120">
+          </label>
+          <input id="fb-hp" class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="primary wide" id="fb-submit" type="submit">Send feedback</button>
+          <p class="error" id="fb-error" role="alert"></p>
+          <p class="ok" id="fb-ok" hidden>Thank you! Your message was sent. 💙</p>
+        </form>
+        <p class="muted small center">You can also follow and message us on social media:</p>
+        <div class="social" data-social></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="social" data-social></div>
+    <p>Free for everyone. The best way to support us is to follow us on social media and share Velodesk IT AI Coach with a friend.</p>
+    <p lang="fr">100 % gratuit. Soutenez-nous gratuitement : suivez-nous sur les réseaux sociaux et partagez la plateforme.</p>
+    <p><a href="#" data-go="about">About us</a> · <a href="#" data-go="feedback">Send feedback</a></p>
+    <p>Your answers are stored privately in your account. Voice recognition is provided by your browser, and some browsers send the audio to their provider. Answers are sent to Google Gemini; please keep them free of personal information. <a href="/coach/privacy.html">Privacy</a></p>
+    <p class="small-note">© VeloDesk IT · <a href="/">Home</a> · <a href="/fix/">Fix my PC</a> · <a href="/#business">For business</a> · <a href="/legal/">Privacy and Terms</a></p>
+  </footer>
+</div>
+  <div id="report" aria-hidden="true"></div>
+  <script src="/coach/config.js"></script>
+  <script src="/coach/qr.js"></script>
+  <script src="/coach/app.js"></script>
+</body>
+</html>
