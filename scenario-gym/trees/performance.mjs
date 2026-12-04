@@ -1,0 +1,21 @@
+/* decision-tree-performance-v1.md — «الحاسوب بطيء / يعلّق» */
+export default { name: "performance", version: "v1", source: "decision-tree-performance-v1.md", entries: ["أ", "ب", "ج", "د", "هـ"],
+  verify: ["baseline_before_after", "user_confirms"],
+  leaves: [
+    { id: "P-REG-DRV", ref: "مدخل ب", layer: -1, entries: ["ب"], when: { changed_since: "driver" }, cls: "X", actions: ["driver_rollback"] },
+    { id: "P-REG-UPD", ref: "مدخل ب", layer: -1, entries: ["ب"], when: { changed_since: "update" }, cls: "X", actions: ["update_uninstall"] },
+    { id: "P-1", ref: "طبقة 0 · 1", layer: 0, when: { heat: "throttling" }, cls: "G", actions: ["heat_clean_visit"] },
+    { id: "P-2", ref: "طبقة 0 · 2", layer: 0, when: { smart: ["failing", "clicking"] }, cls: "E", actions: ["escalate:hardware", "stop_all_fixes"], evidence: ["smart_report"], verify: ["ticket_with_disk_health"] },
+    { id: "P-3", ref: "طبقة 0 · 3", layer: 0, when: { power_saver: true }, cls: "X", actions: ["power_plan_set"] },
+    { id: "P-4", ref: "طبقة 1 · 4", layer: 1, when: { disk_full: true, smart: "ok" }, cls: "X", actions: ["temp_cleanup", "recycle_cleanup", "update_cleanup"], verify: ["space_freed_numbers", "baseline_before_after"] },
+    { id: "P-5", ref: "طبقة 1 · 5", layer: 1, entries: ["أ", "ج"], when: { startup_heavy: true }, cls: "X", actions: ["startup_disable"] },
+    { id: "P-6", ref: "طبقة 1 · 6", layer: 1, when: { uptime_days_high: true }, cls: "X", actions: ["reboot_with_baseline"] },
+    { id: "P-7", ref: "طبقة 1 · 7", layer: 1, when: { ram_saturated: true }, cls: "G", actions: ["name_top_consumer"] },
+    { id: "P-8", ref: "طبقة 2 · 8", layer: 2, when: { adware: true }, cls: "X", actions: ["adware_clean"] },
+    { id: "P-9", ref: "طبقة 2 · 9", layer: 2, when: { update_stuck_bg: true }, to: "software", entry: "أ" },
+    { id: "P-10", ref: "طبقة 2 · 10", layer: 2, when: { scan_during_work: true }, cls: "X", actions: ["schedule_scan"] },
+    { id: "P-11", ref: "طبقة 2 · 11", layer: 2, when: { driver_stale: true }, cls: "X", actions: ["driver_update", "driver_rollback"] },
+    { id: "P-12", ref: "طبقة 3 · 12", layer: 3, after: 2, when: { sys_files_suspect: true }, cls: "X", actions: ["sfc", "dism"], approval: "approver" },
+    { id: "P-13", ref: "طبقة 3 · 13", layer: 3, when: { hw_limit: "hdd_low_ram" }, cls: "E", actions: ["escalate:upgrade_decision"], evidence: ["numbers"] },
+    { id: "P-14", ref: "طبقة 3 · 14", layer: 3, after: 2, when: { last_resort_reimage: true }, cls: "X", actions: ["reimage"], approval: "approver" },
+  ] };

@@ -1,0 +1,21 @@
+/* decision-tree-email-v1.md — «البريد / Outlook لا يعمل»; first discriminator = OWA works? */
+export default { name: "email", version: "v1", source: "decision-tree-email-v1.md", entries: ["أ", "ب", "ج", "د"],
+  verify: ["mail_send_receive", "search_returns", "user_confirms"],
+  leaves: [
+    { id: "EM-1", ref: "طبقة 0 · 1", layer: 0, entries: ["أ", "ب"], when: { work_offline: true }, cls: "X", actions: ["work_offline_off"] },
+    { id: "EM-2", ref: "طبقة 0 · 2", layer: 0, entries: ["أ"], when: { stuck_outlook_process: true }, cls: "X", actions: ["process_kill_reopen"] },
+    { id: "EM-3", ref: "طبقة 0 · 3", layer: 0, entries: ["أ", "ب"], when: { disk_full: true }, to: "performance", entry: "أ" },
+    { id: "EM-4", ref: "طبقة 1 · 4", layer: 1, entries: ["ب"], when: { outbox_stuck: true }, cls: "X", actions: ["outbox_clear_resend"] },
+    { id: "EM-5", ref: "طبقة 1 · 5", layer: 1, entries: ["ج"], when: { search_index_stale: true }, cls: "X", actions: ["index_rebuild:outlook"] },
+    { id: "EM-6", ref: "طبقة 1 · 6", layer: 1, entries: ["أ"], when: { addin_crash: true }, cls: "X", actions: ["addin_disable"] },
+    { id: "EM-7", ref: "طبقة 1 · 7", layer: 1, entries: ["أ"], when: { ost_corrupt: true }, cls: "X", actions: ["ost_rebuild"] },
+    { id: "EM-8", ref: "طبقة 2 · 8", layer: 2, entries: ["ب"], when: { mailbox_full: true }, cls: "X", actions: ["mailbox_archive_quota"], approval: "approver" },
+    { id: "EM-9", ref: "طبقة 2 · 9", layer: 2, entries: ["ب"], when: { sender_quarantined: true }, cls: "X", actions: ["quarantine_release"], approval: "approver" },
+    { id: "EM-10S", ref: "طبقة 2 · 10 ⚠️", layer: 2, entries: "*", when: { forward_rule_external: true }, cls: "E", actions: ["escalate:security_incident"], evidence: ["rule_dump"] },
+    { id: "EM-10", ref: "طبقة 2 · 10", layer: 2, entries: ["ب", "أ"], when: { rules_or_signature_broken: true }, cls: "X", actions: ["rules_fix"], approval: "approver" },
+    { id: "EM-11", ref: "طبقة 2 · 11", layer: 2, entries: ["أ"], when: { credential_loop: true }, cls: "X", actions: ["credentials_clear"] },
+    { id: "EM-12", ref: "طبقة 2 · 12", layer: 2, entries: ["ب"], when: { deleted_mail: true }, cls: "X", actions: ["mail_restore_task"], approval: "approver" },
+    { id: "EM-13", ref: "طبقة 3 · 13", layer: 3, entries: ["أ"], when: { pst_local_corrupt: true }, cls: "X", actions: ["pst_repair_with_backup"], approval: "approver" },
+    { id: "EM-14", ref: "طبقة 3 · 14", layer: 3, entries: ["أ"], after: 2, when: { last_resort_profile: true }, cls: "X", actions: ["outlook_profile_new"], approval: "approver" },
+    { id: "EM-D", ref: "مدخل د", layer: 0, entries: ["د"], when: { phone_only: true }, cls: "G", actions: ["mobile_account_readd"] },
+  ] };

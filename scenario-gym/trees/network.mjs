@@ -1,0 +1,20 @@
+/* decision-tree-network-v1.md — «لا إنترنت / الاتصال مقطوع». One leaf per statement; ref = section/number in the markdown. */
+export default { name: "network", version: "v1", source: "decision-tree-network-v1.md", entries: ["أ", "ب", "ج", "د"],
+  verify: ["gateway_reply", "name_resolves", "web_open", "employee_resource", "user_confirms"],
+  leaves: [
+    { id: "N-GATE", ref: "الفاصل الكبير", layer: -1, entries: "*", when: { others_affected: true }, cls: "E", actions: ["escalate:infra"], evidence: ["multi_device_evidence", "timestamps"], verify: ["ticket_enriched"] },
+    { id: "N-1", ref: "طبقة 0 · 1", layer: 0, entries: ["أ"], when: { link_light: "dead" }, cls: "G", actions: ["cable_swap"] },
+    { id: "N-2", ref: "طبقة 0 · 2", layer: 0, entries: ["أ"], when: { radio_off: true }, cls: "X", actions: ["radio_wifi_on"] },
+    { id: "N-3", ref: "طبقة 0 · 3", layer: 0, entries: ["أ"], when: { wall_port_dead: true }, cls: "E", actions: ["escalate:maintenance"], evidence: ["other_port_test"] },
+    { id: "N-4", ref: "طبقة 1 · 4", layer: 1, entries: ["أ"], when: { ip_apipa: true }, cls: "X", actions: ["dhcp_renew", "service_restart:Dhcp"] },
+    { id: "N-5", ref: "طبقة 1 · 5", layer: 1, entries: ["أ", "د"], when: { static_ip_stale: true }, cls: "X", actions: ["ip_auto"] },
+    { id: "N-6", ref: "طبقة 1 · 6", layer: 1, entries: "*", when: { proxy_manual: true }, cls: "X", actions: ["proxy_off"] },
+    { id: "N-7", ref: "طبقة 1 · 7", layer: 1, entries: ["أ"], when: { wifi_profile_bad: true }, cls: "X", actions: ["wifi_profile_forget"] },
+    { id: "N-8", ref: "طبقة 2 · 8", layer: 2, entries: ["د", "أ"], when: { ip_ok_name_fail: true }, cls: "X", actions: ["dns_reset"] },
+    { id: "N-9", ref: "طبقة 2 · 9", layer: 2, entries: ["أ"], when: { nic_driver: ["disabled", "corrupt", "lost_after_update"] }, cls: "X", actions: ["driver_enable", "driver_rollback"] },
+    { id: "N-10", ref: "طبقة 2 · 10", layer: 2, entries: "*", when: { hosts_polluted: true }, cls: "X", actions: ["hosts_clean"] },
+    { id: "N-11", ref: "طبقة 3 · 11", layer: 3, entries: ["أ"], after: 2, when: { stack_suspect: true }, cls: "X", actions: ["winsock_reset"], approval: "approver" },
+    { id: "N-12", ref: "خارج الجهاز · 12", layer: 4, entries: "*", when: { ext_cause: ["ap_dead", "dhcp_scope_full", "isp_outage"] }, cls: "E", actions: ["escalate:infra"], evidence: ["all_local_checks"] },
+    { id: "N-VPN", ref: "مدخل ج", layer: 1, entries: ["ج"], when: { vpn_client_or_creds: true }, cls: "X", actions: ["vpn_client_repair"] },
+    { id: "N-VPN-GW", ref: "مدخل ج", layer: 4, entries: ["ج"], when: { vpn_gateway_down: true }, cls: "E", actions: ["escalate:vpn"], evidence: ["vpn_logs"] },
+  ] };

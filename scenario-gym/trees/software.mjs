@@ -1,0 +1,22 @@
+/* decision-tree-software-v1.md — «البرامج والتحديثات»; the error code is the discriminator. */
+export default { name: "software", version: "v1", source: "decision-tree-software-v1.md", entries: ["أ", "ب", "ج", "د", "هـ"],
+  verify: ["version_recorded", "app_does_its_job", "activated_status", "user_confirms"],
+  leaves: [
+    { id: "SW-G1", ref: "الدخول · 1", layer: -1, entries: "*", when: { pending_reboot: true }, cls: "X", actions: ["reboot_retry"] },
+    { id: "SW-G2", ref: "الدخول · 2", layer: -1, entries: "*", when: { disk_full: true }, to: "performance", entry: "أ" },
+    { id: "SW-G3", ref: "الدخول · 3", layer: -1, entries: "*", when: { clock_skew: true }, cls: "X", actions: ["time_sync"] },
+    { id: "SW-U1", ref: "طبقات التحديث · 1", layer: 1, entries: ["أ"], when: { wu_services_stuck: true }, cls: "X", actions: ["wu_reset", "service_restart:wuauserv"] },
+    { id: "SW-U2", ref: "طبقات التحديث · 2", layer: 2, entries: ["أ"], when: { corruption_code: true }, cls: "X", actions: ["dism", "sfc"], approval: "approver" },
+    { id: "SW-U3", ref: "طبقات التحديث · 3", layer: 3, entries: ["أ"], when: { single_kb_fails: true }, cls: "X", actions: ["kb_hide"], approval: "approver" },
+    { id: "SW-I1", ref: "فرع التثبيت · 1", layer: 1, entries: ["ب"], when: { installer_blocked_av: true }, cls: "X", actions: ["av_exception"], approval: "approver" },
+    { id: "SW-I2", ref: "فرع التثبيت · 2", layer: 1, entries: ["ب"], when: { asks_admin_every_launch: true }, cls: "X", actions: ["reinstall_correct"], approval: "approver" },
+    { id: "SW-I3", ref: "فرع التثبيت · 3", layer: 1, entries: ["ب"], when: { official_install: true }, cls: "X", actions: ["catalog_install"], approval: "approver" },
+    { id: "SW-C1", ref: "فرع الانهيار · 1", layer: 1, entries: ["ج"], when: { other_user_works: true }, cls: "G", actions: ["user_profile_branch"] },
+    { id: "SW-C3", ref: "فرع الانهيار · 3", layer: 1, entries: ["ج"], when: { dll_dotnet: true }, cls: "X", actions: ["dotnet_repair", "sfc"], approval: "approver" },
+    { id: "SW-C2", ref: "فرع الانهيار · 2", layer: 2, entries: ["ج"], when: { other_user_works: false }, cls: "X", actions: ["app_repair", "app_reinstall"] },
+    { id: "SW-L2", ref: "فرع الترخيص · 2", layer: 1, entries: ["د"], when: { office_activation: true }, cls: "X", actions: ["license_rebind"], approval: "approver" },
+    { id: "SW-L3", ref: "فرع الترخيص · 3", layer: 3, entries: ["د"], when: { license_expired_real: true }, cls: "E", actions: ["escalate:purchase_decision"], evidence: ["license_status"] },
+    { id: "SW-R", ref: "مدخل هـ", layer: 1, entries: ["هـ"], when: { broke_after_change: ["driver", "update"] }, cls: "X", actions: ["driver_rollback", "kb_uninstall"] },
+    { id: "SW-PDF", ref: "ملحقات", layer: 1, entries: "*", when: { pdf_assoc_broken: true }, cls: "X", actions: ["file_assoc_reset"] },
+    { id: "SW-BROWSER", ref: "ملحقات", layer: 2, entries: "*", when: { browser_hijack: true }, cls: "X", actions: ["browser_clean"] },
+  ] };

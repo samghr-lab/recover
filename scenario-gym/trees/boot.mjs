@@ -1,0 +1,20 @@
+/* decision-tree-boot-v1.md — «الحاسوب لا يُقلع»: the agent dies with the device; data protection comes first. */
+export default { name: "boot", version: "v1", source: "decision-tree-boot-v1.md", entries: ["أ", "ب", "ج", "د", "هـ"],
+  verify: ["boot_to_desktop", "signin_ok", "user_data_present", "second_reboot_clean"],
+  leaves: [
+    { id: "BT-BL", ref: "مدخل هـ", layer: -1, entries: ["هـ"], when: { bitlocker_prompt: true }, cls: "X", actions: ["bitlocker_key_task"], approval: "attested+approved" },
+    { id: "BT-CAPS", ref: "فاصل الدخول لمدخل ب", layer: -1, entries: ["ب"], when: { capslock_toggles: true }, to: "av", entry: "د" },
+    { id: "BT-0.1", ref: "طبقة 0 · 1", layer: 0, entries: ["أ", "ب"], when: { power_path_unverified: true }, cls: "G", actions: ["power_path_check"] },
+    { id: "BT-0.2", ref: "طبقة 0 · 2", layer: 0, entries: ["أ", "ب", "ج"], when: { external_usb_attached: true }, cls: "G", actions: ["detach_usb"] },
+    { id: "BT-0.3", ref: "طبقة 0 · 3", layer: 0, entries: ["أ", "ب"], when: { beep_or_led_pattern: "*" }, cls: "G", actions: ["read_beep_code"] },
+    { id: "BT-0.4", ref: "طبقة 0 · 4", layer: 0, entries: ["أ", "ب"], when: { laptop_drain_untried: true }, cls: "G", actions: ["battery_drain_reset"] },
+    { id: "BT-1.5", ref: "طبقة 1 · 5", layer: 1, entries: ["ب", "ج"], when: { ram_reseat_candidate: true }, cls: "E", actions: ["escalate:field_visit", "ram_reseat"] },
+    { id: "BT-1.6", ref: "طبقة 1 · 6", layer: 1, entries: ["ج"], when: { cmos_dead: true }, cls: "E", actions: ["escalate:field_visit"] },
+    { id: "BT-1.7", ref: "طبقة 1 · 7", layer: 1, entries: ["ج"], when: { disk_missing_in_bios: true }, cls: "E", actions: ["escalate:data_duty"] },
+    { id: "BT-2.8", ref: "طبقة 2 · 8", layer: 2, entries: ["ج"], when: { auto_repair_loop: true, data_secured: true, bitlocker_key_present: true }, cls: "X", actions: ["startup_repair"], approval: "approver" },
+    { id: "BT-2.9", ref: "طبقة 2 · 9", layer: 2, entries: ["ج", "د"], when: { broke_after_change: true, safe_mode: "enters", data_secured: true }, cls: "X", actions: ["driver_rollback", "update_uninstall"], approval: "approver" },
+    { id: "BT-2.10", ref: "طبقة 2 · 10", layer: 2, entries: ["ج", "د"], when: { restore_point_available: true, data_secured: true }, cls: "X", actions: ["system_restore"], approval: "approver" },
+    { id: "BT-3.11", ref: "طبقة 3 · 11", layer: 3, entries: ["ج"], when: { bcd_damaged: true, data_secured: true }, cls: "X", actions: ["bcd_rebuild"], approval: "technical" },
+    { id: "BT-3.12", ref: "طبقة 3 · 12", layer: 3, entries: ["ج"], when: { reinstall_last_resort: true, data_secured: true }, cls: "X", actions: ["reimage"], approval: "manager" },
+    { id: "BT-ESC", ref: "التصعيد", layer: 4, entries: ["أ", "ب"], when: { no_post_known_good_parts: true }, cls: "E", actions: ["escalate:hardware_visit"], evidence: ["all_evidence"] },
+  ] };
