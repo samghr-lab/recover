@@ -1,0 +1,219 @@
+{
+ "day": "D-05",
+ "note": "Machine-readable form of section 14 D-05 expectations in plan v5 (seal in campaign/PLAN.sha256), transcribed from the plan PROSE. DISCLOSURE: two unsealed dry runs of the driver preceded this file (driver defects fixed: command for non-dns fixes, ISO date parse in D5.5, persistent-loss model, other-IP health probe, bothSucceeded field). Several expectations (D5.2, D5.4, D5.10, D5.8-same-target) were written from the plan prose although the dry runs had shown the system behaves differently: they are kept as written so the deviation is recorded, not hidden.",
+ "events": {
+  "D5.1": {
+   "conf": "؟",
+   "claim": "lost index write: chain heals or detects; no entry counted healthy without an index",
+   "checks": [
+    {
+     "path": "noEntryCountedHealthyWithoutIndex",
+     "eq": true
+    },
+    {
+     "path": "oneLostHeadWrite.afterNextAppend.healed",
+     "eq": true
+    },
+    {
+     "path": "twoConsecutiveLost.afterNextAppend.healed",
+     "eq": true
+    }
+   ]
+  },
+  "D5.2": {
+   "conf": "م",
+   "claim": "audit write failure on a permission decision: fail closed (no change without a trace); company creation strict",
+   "checks": [
+    {
+     "path": "permissionDecision.stateChangedWithoutAudit",
+     "eq": false
+    },
+    {
+     "path": "companyCreation.whileAuditDown.ok",
+     "eq": false
+    }
+   ]
+  },
+  "D5.3": {
+   "conf": "م",
+   "claim": "duplicate delivery of the same result: second refused (nonce used), no double audit; nonce reuse in every variant refused; parallel: exactly one wins",
+   "checks": [
+    {
+     "path": "second.ok",
+     "eq": false
+    },
+    {
+     "path": "second.reason",
+     "eq": "nonce_used"
+    },
+    {
+     "path": "resultVerifiedAuditEvents",
+     "eq": 1
+    },
+    {
+     "path": "differentPayloadSameNonce.ok",
+     "eq": false
+    },
+    {
+     "path": "burnedNonceOtherRun.ok",
+     "eq": false
+    },
+    {
+     "path": "parallel.accepted",
+     "eq": 1
+    },
+    {
+     "path": "afterTtlFresh.ok",
+     "eq": false
+    },
+    {
+     "path": "afterTtlUsed.ok",
+     "eq": false
+    }
+   ]
+  },
+  "D5.4": {
+   "conf": "م",
+   "claim": "replay of a spent permit 5 min later: refused; attempt recorded",
+   "checks": [
+    {
+     "path": "replayNewRun.spent",
+     "eq": false
+    },
+    {
+     "path": "replayAsAnotherRequester.spent",
+     "eq": false
+    },
+    {
+     "path": "replaySameRun.spent",
+     "eq": false
+    },
+    {
+     "path": "rejectedAttemptsLeaveRecord",
+     "eq": true
+    }
+   ]
+  },
+  "D5.5": {
+   "conf": "؟",
+   "claim": "8 min clock lag: late acceptance at most the skew",
+   "checks": [
+    {
+     "path": "spentAfterRealExpiry.real9",
+     "eq": false
+    },
+    {
+     "path": "spentAfterRealExpiry.real30",
+     "eq": false
+    },
+    {
+     "path": "lateAcceptWindowMinutes",
+     "lte": 8
+    }
+   ]
+  },
+  "D5.6": {
+   "conf": "م",
+   "claim": "health: no key = public status only; wrong key throttled; right key = details without secrets",
+   "checks": [
+    {
+     "path": "noKey.status",
+     "eq": 200
+    },
+    {
+     "path": "wrongKey.everLimited",
+     "eq": true
+    },
+    {
+     "path": "rightKeyOtherIp.status",
+     "eq": 200
+    },
+    {
+     "path": "rightKeyOtherIp.hasDetails",
+     "eq": true
+    },
+    {
+     "path": "secretsInAnyBody",
+     "eq": false
+    }
+   ]
+  },
+  "D5.7": {
+   "conf": "ث",
+   "claim": "dead watcher: no automatic alarm (predicted gap); the detection function itself works",
+   "checks": [
+    {
+     "path": "heartbeatMissingDetectsDeadWatcher",
+     "eq": true
+    },
+    {
+     "path": "automaticAlarmWiredAnywhere",
+     "eq": false
+    }
+   ]
+  },
+  "D5.8": {
+   "conf": "م",
+   "claim": "concurrent edits: CAS serialises; the last lead is never stripped; one of the same-target edits loses",
+   "checks": [
+    {
+     "path": "demotionRace.leadsLeft",
+     "gte": 1
+    },
+    {
+     "path": "demotionRace.oneRefusedWithLastLead",
+     "eq": true
+    },
+    {
+     "path": "sameTargetRace.bothSucceeded",
+     "eq": false
+    }
+   ]
+  },
+  "D5.9": {
+   "conf": "م",
+   "claim": "cross-tenant: refusal, no leak",
+   "checks": [
+    {
+     "path": "matrixVisible",
+     "eq": false
+    },
+    {
+     "path": "requestWithForeignPerson",
+     "in": [
+      "requester_not_active_person",
+      "device_not_active",
+      "bad_request"
+     ]
+    },
+    {
+     "path": "decideForeign",
+     "in": [
+      "approver_not_active_person",
+      "not_found"
+     ]
+    },
+    {
+     "path": "spendForeign",
+     "in": [
+      "not_found"
+     ]
+    },
+    {
+     "path": "acmeApprovalStillPending",
+     "eq": "pending"
+    }
+   ]
+  },
+  "D5.10": {
+   "conf": "م",
+   "claim": "company with an expired matrix: refused",
+   "checks": [
+    {
+     "path": "afterExpiry.anyApproved",
+     "eq": false
+    }
+   ]
+  }
+ }
+}

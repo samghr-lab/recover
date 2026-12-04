@@ -1,0 +1,132 @@
+{
+ "day": "D-06",
+ "note": "Machine-readable form of section 14 D-06 expectations in plan v5, transcribed from the plan PROSE. DISCLOSURE: unsealed dry runs of the drivers preceded this file (defects fixed: ipconfig/netsh stubs lacked the kill hook; update services absent in the filler card; interrupted detector too coarse). D6.6 is modelled as 'Start-Service leaves the service stopped' (the plan row does not say how the system kills it). D6.7 keeps the literal plan wording even though the dry run showed no server-side interrupted state. NOT_RUN: D6.2, D6.5 (reasons inside).",
+ "events": {
+  "D6.1": {
+   "conf": "؟",
+   "claim": "process death mid network fix after the restore point: no result, orphan restore point, challenge left open (server-side pending run is checked in D6.9)",
+   "checks": [
+    {
+     "path": "killed",
+     "eq": true
+    },
+    {
+     "path": "resultExists",
+     "eq": false
+    },
+    {
+     "path": "restorePointCreated",
+     "eq": true
+    },
+    {
+     "path": "challengeState",
+     "eq": "open"
+    }
+   ]
+  },
+  "D6.2": {
+   "conf": "؟",
+   "claim": "DHCP delay / diagnosis quality",
+   "checks": [],
+   "notRunReason": "needs a judgement on AI diagnosis quality under DHCP loss and a real network: the simulation has no honest model of it; NOT simulated, 'لم يُتحقق منه'"
+  },
+  "D6.3": {
+   "conf": "؟",
+   "claim": "ISP failure during M18: classified failure, never success; no automatic retry creates a second run",
+   "checks": [
+    {
+     "path": "classifiedAsFailure",
+     "eq": true
+    },
+    {
+     "path": "reportedAsSuccess",
+     "eq": false
+    },
+    {
+     "path": "runsCreatedWithoutHumanAction",
+     "eq": 0
+    }
+   ]
+  },
+  "D6.4": {
+   "conf": "؟",
+   "claim": "device clock +7 min: unknown whether the server checks issuedAt - observation only",
+   "checks": [],
+   "observeOnly": true
+  },
+  "D6.5": {
+   "conf": "ث",
+   "claim": "two technicians run the Agent on one device at once",
+   "checks": [],
+   "notRunReason": "needs two truly concurrent processes on one device state; the simulated device state file is not a lock model, so the result would test my simulation, not the Agent"
+  },
+  "D6.6": {
+   "conf": "م",
+   "claim": "Spooler cannot be restarted after the fix stopped it: guard attempts the restart, evidence records it, not reported as fixed (modelled as Start-Service leaving it stopped)",
+   "checks": [
+    {
+     "path": "startAttempts",
+     "gte": 1
+    },
+    {
+     "path": "reportedAsFixed",
+     "eq": false
+    },
+    {
+     "path": "resultServices.0.restartAttempted",
+     "eq": true
+    }
+   ]
+  },
+  "D6.7": {
+   "conf": "ث",
+   "claim": "reboot during the update fix: run appears as interrupted when the device returns; no result; no automatic rerun (literal reading of the plan row)",
+   "checks": [
+    {
+     "path": "killed",
+     "eq": true
+    },
+    {
+     "path": "resultExists",
+     "eq": false
+    },
+    {
+     "path": "interruptedStateInServerLifecycle",
+     "eq": true
+    },
+    {
+     "path": "runMarkedInterruptedAfterHardKill",
+     "eq": true
+    }
+   ]
+  },
+  "D6.8": {
+   "conf": "؟",
+   "claim": "30 employees in one minute: quota protects every user; provider-limit protection is not guaranteed (provider limit unknown)",
+   "checks": [
+    {
+     "path": "everyUserWithinQuota",
+     "eq": true
+    }
+   ]
+  },
+  "D6.9": {
+   "conf": "ث",
+   "claim": "end of day: audit chain intact; stale pending runs stay without automatic reconciliation (predicted gap)",
+   "checks": [
+    {
+     "path": "chainOk",
+     "eq": true
+    },
+    {
+     "path": "morningRunStillAwaiting",
+     "eq": true
+    },
+    {
+     "path": "reconciliationFunctionsInService",
+     "eq": []
+    }
+   ]
+  }
+ }
+}

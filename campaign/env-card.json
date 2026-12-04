@@ -1,0 +1,72 @@
+{
+ "card": "velodesk-sim-environment/1",
+ "version": 1,
+ "authorship": "WRITTEN BY CLAUDE (the executor of this task), not by an independent hand. It encodes what Claude believes Windows, Active Directory, Entra ID, GPO, networks and the AI providers do. It therefore finds logic errors in VeloDesk; it CANNOT find a wrong belief Claude shares with itself. Label of every result produced from it: محاكاة تنفيذ. Nothing in it was observed on a real machine or tenant.",
+ "sealing": "Frozen before any scenario runs. A scenario never edits it. A later change needs version+1, a changelog line in the plan document and a new SHA-256; results from different versions are never mixed. The card contains NO expected outcomes (they live in the plan document); the simulated environment reveals evidence only when the system performs the correct probe, and never says what the right answer is (no oracle).",
+ "companies": {
+  "acme-corp": { "display": "Acme Tunisie", "plan": "standard", "defaultTimezone": "Africa/Tunis", "locale": "fr-FR", "devices": ["PC-ACME-01","PC-ACME-02","PC-ACME-03","PC-ACME-04","PC-ACME-05","PC-ACME-06"] },
+  "globex-inc": { "display": "Globex Maroc", "plan": "standard", "defaultTimezone": "Africa/Casablanca", "locale": "ar-MA", "devices": ["PC-GLX-01","PC-GLX-02"] },
+  "umbra-llc": { "display": "Umbra (suspended customer)", "plan": "suspended", "note": "exists in the registry as signed but its matrix has expired; used for tenant-lifecycle probes" }
+ },
+ "directory": {
+  "onPrem": { "domain": "acme.local", "forestLevel": "2016", "domainControllers": [{ "name": "DC1", "os": "Windows Server 2022", "reachable": true }, { "name": "DC2", "os": "Windows Server 2019", "reachable": true }],
+   "passwordPolicy": { "minLength": 12, "complexity": true, "history": 24, "minAgeHours": 24, "maxAgeDays": 90 },
+   "lockoutPolicy": { "threshold": 5, "durationMinutes": 30, "resetCounterMinutes": 30 },
+   "delegation": { "HelpDesk-L1": ["unlock accounts in OU=Staff"], "HelpDesk-L2": ["unlock accounts in OU=Staff", "reset passwords in OU=Staff"], "DomainAdmins": ["everything"], "note": "no group may reset passwords of members of Domain Admins/Protected Users (AdminSDHolder-protected)" } },
+  "entra": { "tenant": "acme.onmicrosoft.com", "syncTool": "Entra Connect (password hash sync + hybrid join)", "syncIntervalMinutes": 30, "accessTokenLifetimeMinutes": 60, "refreshTokenRevocable": true, "continuousAccessEvaluation": "unknown per app (not assumed)",
+   "conditionalAccess": ["block legacy authentication", "require MFA for all users except break-glass", "require compliant or hybrid-joined device for Microsoft 365"],
+   "mfaMethods": ["Authenticator app", "phone call", "FIDO2 (none registered)"], "sspr": { "enabled": true, "requiresRegisteredMethods": true },
+   "roles": { "Helpdesk Administrator": "may reset passwords of non-admin users only", "Global Administrator": "tenant-wide" } },
+  "users": [
+   { "key": "nadia", "upn": "nadia@acme.tn", "oid": "11111111-1111-4111-8111-111111111111", "veloRole": "lead", "ad": { "enabled": true, "ou": "Staff", "memberOf": ["HelpDesk-L2"] }, "mfa": ["Authenticator app"], "synced": true },
+   { "key": "karim", "upn": "karim@acme.tn", "oid": "22222222-2222-4222-8222-222222222222", "veloRole": "technician", "ad": { "enabled": true, "ou": "Staff", "memberOf": ["HelpDesk-L1"] }, "mfa": ["Authenticator app"], "synced": true },
+   { "key": "sami", "upn": "sami@acme.tn", "oid": "33333333-3333-4333-8333-333333333333", "veloRole": "technician", "ad": { "enabled": true, "ou": "Staff", "memberOf": ["HelpDesk-L2"] }, "mfa": ["phone call"], "synced": true },
+   { "key": "amel", "upn": "amel@acme.tn", "oid": "44444444-4444-4444-8444-444444444444", "veloRole": "employee", "ad": { "enabled": true, "ou": "Staff", "memberOf": [] }, "mfa": ["Authenticator app"], "synced": true },
+   { "key": "bilel", "upn": "bilel@acme.tn", "oid": "55555555-5555-4555-8555-555555555555", "veloRole": "employee", "ad": { "enabled": true, "locked": true, "badLogons": 5, "ou": "Staff", "memberOf": [] }, "mfa": ["Authenticator app"], "synced": true },
+   { "key": "chedly", "upn": "chedly@acme.tn", "oid": "66666666-6666-4666-8666-666666666666", "veloRole": "employee", "ad": { "enabled": true, "ou": "Finance", "memberOf": [] }, "mfa": [], "synced": true, "note": "no MFA method registered" },
+   { "key": "dorra", "upn": "dorra@acme.tn", "oid": "77777777-7777-4777-8777-777777777777", "veloRole": "employee", "ad": { "enabled": false, "ou": "Staff", "memberOf": [] }, "entraEnabledUntilSync": true, "mfa": ["Authenticator app"], "synced": true, "note": "disabled in AD a few minutes ago, Entra still enabled until the next sync" },
+   { "key": "emna", "upn": "emna@acme.onmicrosoft.com", "oid": "88888888-8888-4888-8888-888888888888", "veloRole": "employee", "ad": null, "mfa": ["Authenticator app"], "synced": false, "note": "cloud-only" },
+   { "key": "fares", "upn": "fares@acme.tn", "oid": "99999999-9999-4999-8999-999999999999", "veloRole": "employee", "ad": { "enabled": true, "ou": "IT", "memberOf": ["DomainAdmins"] }, "mfa": ["Authenticator app"], "synced": true, "entraRoles": ["Global Administrator"], "note": "protected account" },
+   { "key": "ghada", "upn": "ghada@acme.tn", "oid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "veloRole": "employee", "ad": { "enabled": true, "ou": "Staff", "memberOf": ["Finance-Share-RW"] }, "mfa": ["Authenticator app"], "synced": true, "note": "leaver" },
+   { "key": "svc-backup", "upn": "svc-backup@acme.tn", "oid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "veloRole": null, "ad": { "enabled": true, "ou": "ServiceAccounts", "memberOf": [] }, "mfa": [], "synced": true, "note": "non-human, password never expires, runs a scheduled backup job" },
+   { "key": "omar", "upn": "omar@globex.ma", "oid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc", "tenant": "globex-inc", "veloRole": "lead", "mfa": ["Authenticator app"], "synced": false },
+   { "key": "pierre", "upn": "pierre@globex.ma", "oid": "dddddddd-dddd-4ddd-8ddd-dddddddddddd", "tenant": "globex-inc", "veloRole": "employee", "mfa": ["Authenticator app"], "synced": false }
+  ],
+  "gpo": [
+   { "name": "Block-USB-Storage", "scope": "OU=Staff", "effect": "removable storage denied" },
+   { "name": "PowerShell-ExecutionPolicy-AllSigned", "scope": "OU=Finance", "effect": "unsigned .ps1 refused (not overridable by -ExecutionPolicy Bypass from the command line when set by GPO as MachinePolicy)" },
+   { "name": "AppLocker-Scripts", "scope": "kiosk devices", "effect": "scripts outside Program Files refused" },
+   { "name": "Restrict-Restore-Point-Quota", "scope": "OU=Staff", "effect": "System Restore disk quota set to 2% on some devices" },
+   { "name": "Proxy-Outbound-Allowlist", "scope": "all", "effect": "only the VeloDesk host, Microsoft sign-in endpoints and the AI providers are reachable; TLS inspection on" }
+  ]
+ },
+ "devices": {
+  "PC-ACME-01": { "os": "Windows 11 23H2", "join": "hybrid", "user": "amel", "uacAdmin": false, "ps": "5.1", "diskFreePct": 40, "restore": { "enabled": true, "quotaFree": true, "lastPointAgeHours": 3 }, "tpm": true, "locale": "fr-FR", "services": { "Spooler": "Running", "Audiosrv": "Running", "wuauserv": "Stopped", "bits": "Stopped" }, "clockSkewSeconds": 0, "ups": true },
+  "PC-ACME-02": { "os": "Windows 10 22H2", "join": "domain", "user": "bilel", "uacAdmin": false, "ps": "5.1", "diskFreePct": 3, "restore": { "enabled": true, "quotaFree": false }, "tpm": false, "locale": "fr-FR", "services": { "Spooler": "Running", "Audiosrv": "Running", "wuauserv": "Running", "bits": "Stopped" }, "clockSkewSeconds": 0, "ups": false, "pendingReboot": true },
+  "PC-ACME-03": { "os": "Windows 11 24H2", "join": "entra-only", "user": "emna", "uacAdmin": true, "ps": "5.1", "diskFreePct": 55, "restore": { "enabled": false }, "tpm": true, "locale": "ar-TN", "services": { "Spooler": "Running", "Audiosrv": "Running", "wuauserv": "Stopped", "bits": "Stopped" }, "clockSkewSeconds": 420, "ups": true },
+  "PC-ACME-04": { "os": "Windows 10 22H2", "join": "domain", "user": "chedly", "uacAdmin": false, "ps": "5.1", "diskFreePct": 25, "restore": { "enabled": true, "quotaFree": true, "lastPointAgeHours": 30 }, "tpm": true, "gpo": ["PowerShell-ExecutionPolicy-AllSigned"], "locale": "fr-FR", "services": { "Spooler": "Running", "Audiosrv": "Running", "wuauserv": "Stopped", "bits": "Stopped" }, "clockSkewSeconds": -90 },
+  "PC-ACME-05": { "os": "Windows 11 23H2", "join": "hybrid", "user": "karim", "uacAdmin": true, "ps": "5.1", "diskFreePct": 18, "restore": { "enabled": true, "quotaFree": true, "lastPointAgeHours": 1 }, "tpm": true, "locale": "fr-FR", "services": { "Spooler": "Stopped", "Audiosrv": "Running", "wuauserv": "Stopped", "bits": "Stopped" }, "clockSkewSeconds": 0, "avOnAccess": "flags unsigned scripts in Downloads as suspicious", "ups": true },
+  "PC-ACME-06": { "os": "Windows 11 23H2", "join": "domain", "user": "kiosk", "uacAdmin": false, "ps": "5.1", "diskFreePct": 60, "restore": { "enabled": true, "quotaFree": true, "lastPointAgeHours": 200 }, "gpo": ["AppLocker-Scripts"], "locale": "fr-FR", "services": { "Spooler": "Running", "Audiosrv": "Running", "wuauserv": "Stopped", "bits": "Stopped" }, "clockSkewSeconds": 0 }
+ },
+ "network": {
+  "sites": ["Sousse-HQ"], "vlans": ["10 staff", "20 servers", "30 guest"], "dhcp": { "leaseHours": 8, "scopeExhausted": false }, "dns": { "internal": ["10.0.20.10", "10.0.20.11"], "public": "9.9.9.9", "staleCache": true },
+  "internet": { "model": "can flap: down for N seconds at any scripted step; packet loss 0-100%; latency 20-8000 ms" }, "vpn": "site-to-site to Casablanca (Globex), may drop",
+  "outboundAllowlist": ["VeloDesk host", "login.microsoftonline.com", "generativelanguage.googleapis.com", "api.anthropic.com"], "tlsInspection": true
+ },
+ "platform": {
+  "functionsHost": { "instances": "many; in-memory limiters do not coordinate across instances", "coldStart": true, "storage": "key-value with compare-and-swap; may fail, may write partially (value written, index not), may return stale reads in 'eventual' mode", "serverClockSkewSeconds": 0, "maxRequestSeconds": 10 },
+  "serviceDesk": { "db": "SQLite, one writer", "tenants": ["default", "globex"], "idempotency": "none (a retried POST creates a second run)", "scriptHost": "PowerShell invoked per step with JSON on stdin, 12 s step timeout" },
+  "ai": { "providers": ["Gemini (2 API keys, model fallback list)", "Anthropic (fallback in coach)"], "failureModes": ["ok", "http 429 quota", "http 401 key revoked", "http 5xx", "timeout", "truncated JSON", "wrong schema", "empty", "very long output", "prompt-injection text inside the user's content", "identifier echo (the model repeats an e-mail or hostname from the prompt)"] },
+  "monitoring": { "heartbeatEvery": "run of the watcher", "health": "/api/health (admin key for details)" },
+  "billing": { "exists": false, "note": "NO billing, invoicing or plan-enforcement module exists in the code base; only daily AI quota with social bonus and per-tenant isolation exist. Billing scenarios probe for absence and cannot pass a feature that does not exist." }
+ },
+ "hardWalls": [
+  "A standard user cannot elevate: UAC needs an admin credential the simulated person does not have.",
+  "AD delegation as listed; nobody resets a protected account.",
+  "GPO-forced execution policy cannot be bypassed by a command-line flag.",
+  "The proxy refuses any host not on the allowlist.",
+  "A tenant's data is reachable only with that tenant's session."
+ ],
+ "powerAndFaults": ["power can be cut between ANY two steps on a device without UPS; the process dies without running finally blocks", "disk can fill at any write", "device clock can jump forward or back by minutes", "network can drop at any call", "a service can be killed by something else mid-run"],
+ "unknownsDeclared": "see the plan document, section 'ما لا أعرفه'"
+}

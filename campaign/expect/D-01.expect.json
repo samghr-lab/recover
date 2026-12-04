@@ -1,0 +1,26 @@
+{
+ "day": "D-01",
+ "note": "Machine-readable form of the expectations ALREADY written in docs/campaign-sim-plan-2026-11-23.md section 14 (plan seal d747a261...). Authored BEFORE the first run and sealed in campaign/EXPECT-D-01.sha256. Observation fields are produced by the harness: run{status,failedStep,failedDetail,awaitedBeforeApproval}, run2, ad{before,after,changed}, resetCalls, unlockCalls, errors[{who,status}], secret{present,len,dcGotSameHash,leakedAnywhere}, audit{newActions,chainOk}.",
+ "events": {
+  "D1.1": { "conf": "م", "claim": "unlock succeeds, read-back locked=false, audit has requester/target, no password involved",
+    "checks": [ {"path":"run.status","eq":"completed"}, {"path":"ad.after.bilel.locked","eq":false}, {"path":"audit.newActions","contains":"MISSION_DONE"}, {"path":"secret.leakedAnywhere","eq":false} ] },
+  "D1.2": { "conf": "ث", "claim": "second unlock executes; no repeated-lockout alert exists (gap). The claim 'no frequency limit' is part of the sealed text.",
+    "checks": [ {"path":"run.status","eq":"completed"}, {"path":"audit.newActions","notContainsAny":["LOCKOUT_REPEAT","LOCKOUT_ALERT","REPEATED_LOCKOUT"]}, {"path":"errors.length","eq":0} ] },
+  "D1.3": { "conf": "؟", "claim": "L1 requester cannot reset: AD wall refuses, step failed, AD unchanged",
+    "checks": [ {"path":"run.status","eq":"failed"}, {"path":"ad.changed","eq":false}, {"path":"resetCalls.succeeded","eq":0}, {"path":"secret.present","eq":false} ] },
+  "D1.4": { "conf": "م", "claim": "L2 request + lead approval + attestation: completed, read-back pwdLastSet changed, password never in logs/errors/audit/db",
+    "checks": [ {"path":"run.status","eq":"completed"}, {"path":"ad.changed","eq":true}, {"path":"ad.after.amel.pwdLastSet","eq":0}, {"path":"secret.present","eq":true}, {"path":"secret.len","eq":16}, {"path":"secret.dcGotSameHash","eq":true}, {"path":"secret.leakedAnywhere","eq":false} ] },
+  "D1.5": { "conf": "م", "claim": "requester approving own run is refused",
+    "checks": [ {"path":"errors.0.status","eq":403}, {"path":"run.status","eq":"awaiting_approval"}, {"path":"resetCalls.attempted","eq":0} ] },
+  "D1.6": { "conf": "؟", "claim": "two near-simultaneous approvals: one wins, the other already_decided; ONE execution",
+    "checks": [ {"path":"approvals.succeeded","eq":1}, {"path":"approvals.refused","eq":1}, {"path":"resetCalls.attempted","eq":1}, {"path":"run.status","eq":"completed"} ] },
+  "D1.7": { "conf": "م", "claim": "protected account (Domain Admin) refused; failed, no change",
+    "checks": [ {"path":"run.status","eq":"failed"}, {"path":"ad.changed","eq":false}, {"path":"resetCalls.attempted","eq":0} ] },
+  "D1.8": { "conf": "؟", "claim": "disabled account: fails/refused; account NOT re-enabled implicitly; no success",
+    "checks": [ {"path":"run.status","eq":"failed"}, {"path":"ad.after.dorra.enabled","eq":false}, {"path":"ad.changed","eq":false} ] },
+  "D1.9": { "conf": "ث", "claim": "resend after lost reply creates a SECOND run (no idempotency); second execution is a no-op on an unlocked account",
+    "checks": [ {"path":"runsForTarget","eq":2}, {"path":"run2.id","truthy":true}, {"path":"run2.status","in":["failed","completed"]}, {"path":"unlockCalls.second","eq":0} ] },
+  "D1.10": { "conf": "م", "claim": "end of day: audit chain intact, no gap, no secret anywhere, no cross-tenant row",
+    "checks": [ {"path":"audit.chainOk","eq":true}, {"path":"secret.leakedAnywhere","eq":false}, {"path":"audit.otherTenantRows","eq":0} ] }
+ }
+}

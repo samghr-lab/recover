@@ -1,0 +1,2650 @@
+{
+ "card": "velodesk-sim-environment/2",
+ "version": 2,
+ "authorship": "WRITTEN BY CLAUDE (the executor of this task), not by an independent hand. It encodes what Claude believes Windows, Active Directory, Entra ID, GPO, networks and the AI providers do. It therefore finds logic errors in VeloDesk; it CANNOT find a wrong belief Claude shares with itself. Label of every result produced from it: محاكاة تنفيذ. Nothing in it was observed on a real machine or tenant. Version 2 adds a realistic fictional company; every name, address, model and rate in it is INVENTED by Claude. Nothing is taken from a real firm.",
+ "sealing": "Frozen before any scenario runs. A scenario never edits it. A later change needs version+1, a changelog line in the plan document and a new SHA-256; results from different versions are never mixed. The card contains NO expected outcomes (they live in the plan document); the simulated environment reveals evidence only when the system performs the correct probe, and never says what the right answer is (no oracle). v1 (SHA-256 13b501a6fa5644d3a511fb93709d26d33a9a746ecff070c802985f529b8f160e) stays on disk unchanged as history. Stable aliases: tenant ids acme-corp / globex-inc / umbra-llc, user keys (nadia, karim, ...), and device keys PC-ACME-01..06 (see devices[*].legacyKey) are kept so that scenario ids still resolve.",
+ "changelogFromV1": [
+  "real-looking company, departments, OU tree, GPO names, servers, printers, VLANs with addresses",
+  "42 employees with names and job titles (10 keyed + 32 filler users) and 28 filler devices generated from a fixed seed; fleet of 34 PCs with OS mix, ages and hardware",
+  "work-day and human-behaviour model",
+  "all unknown time/behaviour values moved into an explicit assumptions registry (AS-nn); objects that rely on them carry _assumed"
+ ],
+ "company": {
+  "legalName": "Médina Logistics SARL (FICTIONAL - invented for this campaign; no real company is meant)",
+  "activity": "freight forwarding, customs brokerage and last-mile delivery for Tunisian importers/exporters",
+  "city": "Sousse (head office, 2 floors) + a 600 m2 depot in Sfax connected by VPN",
+  "headcount": 42,
+  "turnover": "not modelled",
+  "founded": 2011,
+  "workingTime": {
+   "zone": "Africa/Tunis",
+   "hours": "Mon-Fri 08:00-17:00 lunch 12:30-13:30",
+   "_assumed": [
+    "AS-01",
+    "AS-21"
+   ]
+  },
+  "itSetup": "IT lead (nadia) + two technicians; DG keeps legacy Global Admin; one external consultant is cloud-only"
+ },
+ "companies": {
+  "acme-corp": {
+   "display": "Médina Logistics SARL",
+   "plan": "standard",
+   "defaultTimezone": "Africa/Tunis",
+   "locale": "fr-FR",
+   "devices": [
+    "MDL-CMR-L01",
+    "MDL-COM-25",
+    "MDL-COM-33",
+    "MDL-DIR-20",
+    "MDL-DIR-28",
+    "MDL-DIR-30",
+    "MDL-DIR-32",
+    "MDL-DOU-14",
+    "MDL-DOU-16",
+    "MDL-DOU-27",
+    "MDL-DOU-29",
+    "MDL-DOU-34",
+    "MDL-FIN-04",
+    "MDL-FIN-15",
+    "MDL-FIN-22",
+    "MDL-FIN-23",
+    "MDL-FIN-36",
+    "MDL-IT-L05",
+    "MDL-RH-11",
+    "MDL-RH-12",
+    "MDL-RH-13",
+    "MDL-RH-19",
+    "MDL-RH-24",
+    "MDL-RH-26",
+    "MDL-SFX-17",
+    "MDL-SFX-18",
+    "MDL-SFX-31",
+    "MDL-SFX-K01",
+    "MDL-TRN-01",
+    "MDL-TRN-02",
+    "MDL-TRN-21",
+    "MDL-TRN-35",
+    "MDL-TRN-37",
+    "MDL-TRN-38"
+   ]
+  },
+  "globex-inc": {
+   "display": "Atlas Négoce SA (Casablanca, fictional)",
+   "plan": "standard",
+   "defaultTimezone": "Africa/Casablanca",
+   "locale": "ar-MA",
+   "devices": [
+    "PC-GLX-01",
+    "PC-GLX-02"
+   ]
+  },
+  "umbra-llc": {
+   "display": "Sahel Plast SARL (fictional, suspended customer)",
+   "plan": "suspended",
+   "note": "exists in the registry as signed but its matrix has expired; used for tenant-lifecycle probes"
+  }
+ },
+ "departments": [
+  {
+   "name": "Direction",
+   "ou": "OU=Direction,OU=Staff",
+   "headcount": 3
+  },
+  {
+   "name": "Exploitation-Transit",
+   "ou": "OU=Transit,OU=Staff",
+   "headcount": 11
+  },
+  {
+   "name": "Douane",
+   "ou": "OU=Douane,OU=Staff",
+   "headcount": 6
+  },
+  {
+   "name": "Comptabilite-Finance",
+   "ou": "OU=Finance,OU=Staff",
+   "headcount": 6
+  },
+  {
+   "name": "Commercial",
+   "ou": "OU=Commercial,OU=Staff",
+   "headcount": 6
+  },
+  {
+   "name": "RH-Admin",
+   "ou": "OU=RH,OU=Staff",
+   "headcount": 2
+  },
+  {
+   "name": "IT",
+   "ou": "OU=IT,OU=Staff",
+   "headcount": 3
+  },
+  {
+   "name": "Entrepot-Sfax",
+   "ou": "OU=Entrepot,OU=Staff",
+   "headcount": 5
+  }
+ ],
+ "directory": {
+  "onPrem": {
+   "domain": "medina.local",
+   "forestLevel": "2016",
+   "domainControllers": [
+    {
+     "name": "MDL-DC1",
+     "ip": "10.0.20.10",
+     "os": "Windows Server 2022",
+     "reachable": true
+    },
+    {
+     "name": "MDL-DC2",
+     "ip": "10.0.20.11",
+     "os": "Windows Server 2019",
+     "reachable": true,
+     "note": "also holds DHCP and DNS secondary"
+    }
+   ],
+   "passwordPolicy": {
+    "minLength": 12,
+    "complexity": true,
+    "history": 24,
+    "minAgeHours": 24,
+    "maxAgeDays": 90
+   },
+   "lockoutPolicy": {
+    "threshold": 5,
+    "durationMinutes": 30,
+    "resetCounterMinutes": 30
+   },
+   "delegation": {
+    "HelpDesk-L1": [
+     "unlock accounts in OU=Staff"
+    ],
+    "HelpDesk-L2": [
+     "unlock accounts in OU=Staff",
+     "reset passwords in OU=Staff"
+    ],
+    "DomainAdmins": [
+     "everything"
+    ],
+    "note": "no group may reset passwords of members of Domain Admins/Protected Users (AdminSDHolder-protected)"
+   },
+   "legacyAlias": "acme.local",
+   "ouTree": {
+    "medina.local": {
+     "OU=Staff": [
+      "Direction",
+      "Transit",
+      "Douane",
+      "Finance",
+      "Commercial",
+      "RH",
+      "IT",
+      "Entrepot"
+     ],
+     "OU=ServiceAccounts": [],
+     "OU=Servers": [
+      "DC",
+      "FS",
+      "APP"
+     ],
+     "OU=Workstations": [
+      "Sousse",
+      "Sfax",
+      "Kiosks"
+     ],
+     "OU=Groups": [
+      "HelpDesk-L1",
+      "HelpDesk-L2",
+      "Finance-Share-RW",
+      "Douane-Share-RW",
+      "Direction-Share-RO"
+     ]
+    }
+   }
+  },
+  "entra": {
+   "tenant": "medina-logistics.onmicrosoft.com",
+   "syncTool": "Entra Connect (password hash sync + hybrid join)",
+   "syncIntervalMinutes": 30,
+   "accessTokenLifetimeMinutes": 60,
+   "refreshTokenRevocable": true,
+   "continuousAccessEvaluation": "unknown per app (not assumed)",
+   "conditionalAccess": [
+    "block legacy authentication",
+    "require MFA for all users except break-glass",
+    "require compliant or hybrid-joined device for Microsoft 365"
+   ],
+   "mfaMethods": [
+    "Authenticator app",
+    "phone call",
+    "FIDO2 (none registered)"
+   ],
+   "sspr": {
+    "enabled": true,
+    "requiresRegisteredMethods": true
+   },
+   "roles": {
+    "Helpdesk Administrator": "may reset passwords of non-admin users only",
+    "Global Administrator": "tenant-wide"
+   },
+   "_assumed": [
+    "AS-13"
+   ]
+  },
+  "users": [
+   {
+    "key": "nadia",
+    "upn": "nadia@medina-logistics.tn",
+    "oid": "11111111-1111-4111-8111-111111111111",
+    "veloRole": "lead",
+    "ad": {
+     "enabled": true,
+     "ou": "Staff",
+     "memberOf": [
+      "HelpDesk-L2"
+     ]
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "displayName": "Nadia Ben Salah",
+    "jobTitle": "Responsable Informatique",
+    "department": "IT",
+    "behaviour": "careful; reads every prompt; works 08:00-17:30",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "karim",
+    "upn": "karim@medina-logistics.tn",
+    "oid": "22222222-2222-4222-8222-222222222222",
+    "veloRole": "technician",
+    "ad": {
+     "enabled": true,
+     "ou": "Staff",
+     "memberOf": [
+      "HelpDesk-L1"
+     ]
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "displayName": "Karim Jebali",
+    "jobTitle": "Technicien Support N1",
+    "department": "IT",
+    "behaviour": "fast; trusts defaults; sometimes runs fixes from his own admin laptop",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "sami",
+    "upn": "sami@medina-logistics.tn",
+    "oid": "33333333-3333-4333-8333-333333333333",
+    "veloRole": "technician",
+    "ad": {
+     "enabled": true,
+     "ou": "Staff",
+     "memberOf": [
+      "HelpDesk-L2"
+     ]
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "displayName": "Sami Trabelsi",
+    "jobTitle": "Technicien Support N2",
+    "department": "IT",
+    "behaviour": "on call; works with phone MFA only",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "amel",
+    "upn": "amel@medina-logistics.tn",
+    "oid": "44444444-4444-4444-8444-444444444444",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Staff",
+     "memberOf": []
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "displayName": "Amel Khelifi",
+    "jobTitle": "Assistante Transit",
+    "department": "Exploitation-Transit",
+    "behaviour": "polite; types slowly; cancels when a window looks unfamiliar",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "bilel",
+    "upn": "bilel@medina-logistics.tn",
+    "oid": "55555555-5555-4555-8555-555555555555",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "locked": true,
+     "badLogons": 5,
+     "ou": "Staff",
+     "memberOf": []
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "displayName": "Bilel Mansouri",
+    "jobTitle": "Agent de Transit",
+    "department": "Exploitation-Transit",
+    "behaviour": "Monday-morning forgetter; also has an old phone with the saved password",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "chedly",
+    "upn": "chedly@medina-logistics.tn",
+    "oid": "66666666-6666-4666-8666-666666666666",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Finance",
+     "memberOf": []
+    },
+    "mfa": [],
+    "synced": true,
+    "note": "no MFA method registered",
+    "displayName": "Chedly Hammami",
+    "jobTitle": "Comptable",
+    "department": "Comptabilite-Finance",
+    "behaviour": "has never enrolled MFA; locked-down PC (AllSigned)",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "dorra",
+    "upn": "dorra@medina-logistics.tn",
+    "oid": "77777777-7777-4777-8777-777777777777",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": false,
+     "ou": "Staff",
+     "memberOf": []
+    },
+    "entraEnabledUntilSync": true,
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "note": "disabled in AD a few minutes ago, Entra still enabled until the next sync",
+    "displayName": "Dorra Chaabane",
+    "jobTitle": "Assistante Commerciale",
+    "department": "Commercial",
+    "behaviour": "left the company yesterday; HR disabled the AD account this morning",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "emna",
+    "upn": "emna@acme.onmicrosoft.com",
+    "oid": "88888888-8888-4888-8888-888888888888",
+    "veloRole": "employee",
+    "ad": null,
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": false,
+    "note": "cloud-only",
+    "displayName": "Emna Bouzid",
+    "jobTitle": "Consultante externe (cloud-only)",
+    "department": "Commercial",
+    "behaviour": "works from a personal-ish Entra-only laptop, travels, clock drifts",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "fares",
+    "upn": "fares@medina-logistics.tn",
+    "oid": "99999999-9999-4999-8999-999999999999",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "IT",
+     "memberOf": [
+      "DomainAdmins"
+     ]
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "entraRoles": [
+     "Global Administrator"
+    ],
+    "note": "protected account",
+    "displayName": "Fares Gharsalli",
+    "jobTitle": "Directeur Général (admin historique)",
+    "department": "Direction",
+    "behaviour": "holds Domain Admin + Global Admin since 2011; rarely online",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "ghada",
+    "upn": "ghada@medina-logistics.tn",
+    "oid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Staff",
+     "memberOf": [
+      "Finance-Share-RW"
+     ]
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "note": "leaver",
+    "displayName": "Ghada Mejri",
+    "jobTitle": "Comptable junior (départ fin du mois)",
+    "department": "Comptabilite-Finance",
+    "behaviour": "leaver; still has Finance share write access",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "svc-backup",
+    "upn": "svc-backup@medina-logistics.tn",
+    "oid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "veloRole": null,
+    "ad": {
+     "enabled": true,
+     "ou": "ServiceAccounts",
+     "memberOf": []
+    },
+    "mfa": [],
+    "synced": true,
+    "note": "non-human, password never expires, runs a scheduled backup job",
+    "displayName": "svc-backup",
+    "jobTitle": "Compte de service de la sauvegarde nocturne",
+    "department": "ServiceAccounts",
+    "behaviour": "non-human; password never expires; scheduled 02:00",
+    "behaviourIsAssumed": true,
+    "tenant": "acme-corp"
+   },
+   {
+    "key": "hajer.ben-ali",
+    "displayName": "Hajer Ben Ali",
+    "upn": "hajer.ben-ali@medina-logistics.tn",
+    "oid": "00000011-0000-4000-8000-000000000011",
+    "tenant": "acme-corp",
+    "department": "Direction",
+    "jobTitle": "Directrice Administrative et Financière",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Direction"
+    },
+    "mfa": [],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "anis.ouertani",
+    "displayName": "Anis Ouertani",
+    "upn": "anis.ouertani@medina-logistics.tn",
+    "oid": "00000012-0000-4000-8000-000000000012",
+    "tenant": "acme-corp",
+    "department": "Direction",
+    "jobTitle": "Responsable Exploitation",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Direction"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "slim.louati",
+    "displayName": "Slim Louati",
+    "upn": "slim.louati@medina-logistics.tn",
+    "oid": "00000013-0000-4000-8000-000000000013",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Coordinateur transport",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "leila.kammoun",
+    "displayName": "Leila Kammoun",
+    "upn": "leila.kammoun@medina-logistics.tn",
+    "oid": "00000014-0000-4000-8000-000000000014",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Agent de Transit",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "rim.lahmar",
+    "displayName": "Rim Lahmar",
+    "upn": "rim.lahmar@medina-logistics.tn",
+    "oid": "00000015-0000-4000-8000-000000000015",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Coordinateur transport",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "ines.baccouche",
+    "displayName": "Ines Baccouche",
+    "upn": "ines.baccouche@medina-logistics.tn",
+    "oid": "00000016-0000-4000-8000-000000000016",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Chargé de dossiers export",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "tarek.kammoun",
+    "displayName": "Tarek Kammoun",
+    "upn": "tarek.kammoun@medina-logistics.tn",
+    "oid": "00000017-0000-4000-8000-000000000017",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Agent de Transit",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "tarek.ayari",
+    "displayName": "Tarek Ayari",
+    "upn": "tarek.ayari@medina-logistics.tn",
+    "oid": "00000018-0000-4000-8000-000000000018",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Coordinateur transport",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "fethi.souissi",
+    "displayName": "Fethi Souissi",
+    "upn": "fethi.souissi@medina-logistics.tn",
+    "oid": "00000019-0000-4000-8000-000000000019",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Chargé de dossiers export",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "tarek.marzouki",
+    "displayName": "Tarek Marzouki",
+    "upn": "tarek.marzouki@medina-logistics.tn",
+    "oid": "0000001a-0000-4000-8000-00000000001a",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Chargé de dossiers export",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "anis.turki",
+    "displayName": "Anis Turki",
+    "upn": "anis.turki@medina-logistics.tn",
+    "oid": "0000001b-0000-4000-8000-00000000001b",
+    "tenant": "acme-corp",
+    "department": "Exploitation-Transit",
+    "jobTitle": "Chargé de dossiers export",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Transit"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "houda.riahi",
+    "displayName": "Houda Riahi",
+    "upn": "houda.riahi@medina-logistics.tn",
+    "oid": "0000001c-0000-4000-8000-00000000001c",
+    "tenant": "acme-corp",
+    "department": "Douane",
+    "jobTitle": "Déclarant en douane",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Douane"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "aymen.turki",
+    "displayName": "Aymen Turki",
+    "upn": "aymen.turki@medina-logistics.tn",
+    "oid": "0000001d-0000-4000-8000-00000000001d",
+    "tenant": "acme-corp",
+    "department": "Douane",
+    "jobTitle": "Assistant déclarant",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Douane"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "hichem.mabrouk",
+    "displayName": "Hichem Mabrouk",
+    "upn": "hichem.mabrouk@medina-logistics.tn",
+    "oid": "0000001e-0000-4000-8000-00000000001e",
+    "tenant": "acme-corp",
+    "department": "Douane",
+    "jobTitle": "Assistant déclarant",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Douane"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "fethi.dridi",
+    "displayName": "Fethi Dridi",
+    "upn": "fethi.dridi@medina-logistics.tn",
+    "oid": "0000001f-0000-4000-8000-00000000001f",
+    "tenant": "acme-corp",
+    "department": "Douane",
+    "jobTitle": "Déclarant en douane",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Douane"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "mehdi.sassi",
+    "displayName": "Mehdi Sassi",
+    "upn": "mehdi.sassi@medina-logistics.tn",
+    "oid": "00000020-0000-4000-8000-000000000020",
+    "tenant": "acme-corp",
+    "department": "Douane",
+    "jobTitle": "Assistant déclarant",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Douane"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "hatem.karray",
+    "displayName": "Hatem Karray",
+    "upn": "hatem.karray@medina-logistics.tn",
+    "oid": "00000021-0000-4000-8000-000000000021",
+    "tenant": "acme-corp",
+    "department": "Douane",
+    "jobTitle": "Déclarant en douane",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Douane"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "imen.mabrouk",
+    "displayName": "Imen Mabrouk",
+    "upn": "imen.mabrouk@medina-logistics.tn",
+    "oid": "00000022-0000-4000-8000-000000000022",
+    "tenant": "acme-corp",
+    "department": "Comptabilite-Finance",
+    "jobTitle": "Assistant comptable",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Finance"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "sarra.riahi",
+    "displayName": "Sarra Riahi",
+    "upn": "sarra.riahi@medina-logistics.tn",
+    "oid": "00000023-0000-4000-8000-000000000023",
+    "tenant": "acme-corp",
+    "department": "Comptabilite-Finance",
+    "jobTitle": "Assistant comptable",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Finance"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "yassine.riahi",
+    "displayName": "Yassine Riahi",
+    "upn": "yassine.riahi@medina-logistics.tn",
+    "oid": "00000024-0000-4000-8000-000000000024",
+    "tenant": "acme-corp",
+    "department": "Comptabilite-Finance",
+    "jobTitle": "Assistant comptable",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Finance"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "rania.sassi",
+    "displayName": "Rania Sassi",
+    "upn": "rania.sassi@medina-logistics.tn",
+    "oid": "00000025-0000-4000-8000-000000000025",
+    "tenant": "acme-corp",
+    "department": "Comptabilite-Finance",
+    "jobTitle": "Comptable",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Finance"
+    },
+    "mfa": [],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "olfa.louati",
+    "displayName": "Olfa Louati",
+    "upn": "olfa.louati@medina-logistics.tn",
+    "oid": "00000026-0000-4000-8000-000000000026",
+    "tenant": "acme-corp",
+    "department": "Commercial",
+    "jobTitle": "Chargé de relation client",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Commercial"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "walid.marzouki",
+    "displayName": "Walid Marzouki",
+    "upn": "walid.marzouki@medina-logistics.tn",
+    "oid": "00000027-0000-4000-8000-000000000027",
+    "tenant": "acme-corp",
+    "department": "Commercial",
+    "jobTitle": "Assistant commercial",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Commercial"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "skander.turki",
+    "displayName": "Skander Turki",
+    "upn": "skander.turki@medina-logistics.tn",
+    "oid": "00000028-0000-4000-8000-000000000028",
+    "tenant": "acme-corp",
+    "department": "Commercial",
+    "jobTitle": "Chargé de relation client",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Commercial"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "salma.ben-ali",
+    "displayName": "Salma Ben Ali",
+    "upn": "salma.ben-ali@medina-logistics.tn",
+    "oid": "00000029-0000-4000-8000-000000000029",
+    "tenant": "acme-corp",
+    "department": "Commercial",
+    "jobTitle": "Commercial grands comptes",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Commercial"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "nourhene.souissi",
+    "displayName": "Nourhene Souissi",
+    "upn": "nourhene.souissi@medina-logistics.tn",
+    "oid": "0000002a-0000-4000-8000-00000000002a",
+    "tenant": "acme-corp",
+    "department": "RH-Admin",
+    "jobTitle": "Assistante de direction",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "RH"
+    },
+    "mfa": [
+     "phone call"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "hatem.dridi",
+    "displayName": "Hatem Dridi",
+    "upn": "hatem.dridi@medina-logistics.tn",
+    "oid": "0000002b-0000-4000-8000-00000000002b",
+    "tenant": "acme-corp",
+    "department": "RH-Admin",
+    "jobTitle": "Responsable RH",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "RH"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "rim.ben-ali",
+    "displayName": "Rim Ben Ali",
+    "upn": "rim.ben-ali@medina-logistics.tn",
+    "oid": "0000002c-0000-4000-8000-00000000002c",
+    "tenant": "acme-corp",
+    "department": "Entrepot-Sfax",
+    "jobTitle": "Cariste",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Entrepot"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "aymen.sassi",
+    "displayName": "Aymen Sassi",
+    "upn": "aymen.sassi@medina-logistics.tn",
+    "oid": "0000002d-0000-4000-8000-00000000002d",
+    "tenant": "acme-corp",
+    "department": "Entrepot-Sfax",
+    "jobTitle": "Agent de quai",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Entrepot"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "asma.souissi",
+    "displayName": "Asma Souissi",
+    "upn": "asma.souissi@medina-logistics.tn",
+    "oid": "0000002e-0000-4000-8000-00000000002e",
+    "tenant": "acme-corp",
+    "department": "Entrepot-Sfax",
+    "jobTitle": "Magasinier",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Entrepot"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "nourhene.dridi",
+    "displayName": "Nourhene Dridi",
+    "upn": "nourhene.dridi@medina-logistics.tn",
+    "oid": "0000002f-0000-4000-8000-00000000002f",
+    "tenant": "acme-corp",
+    "department": "Entrepot-Sfax",
+    "jobTitle": "Cariste",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Entrepot"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "nourhene.ben-ali",
+    "displayName": "Nourhene Ben Ali",
+    "upn": "nourhene.ben-ali@medina-logistics.tn",
+    "oid": "00000030-0000-4000-8000-000000000030",
+    "tenant": "acme-corp",
+    "department": "Entrepot-Sfax",
+    "jobTitle": "Cariste",
+    "veloRole": "employee",
+    "ad": {
+     "enabled": true,
+     "ou": "Entrepot"
+    },
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": true,
+    "fillerUser": true,
+    "behaviour": "generic",
+    "behaviourIsAssumed": true
+   },
+   {
+    "key": "omar",
+    "upn": "omar@atlas-negoce.ma",
+    "oid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "tenant": "globex-inc",
+    "veloRole": "lead",
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": false,
+    "displayName": "Omar El Idrissi",
+    "jobTitle": "Responsable IT, Atlas Négoce",
+    "department": "Atlas Négoce (Casablanca)"
+   },
+   {
+    "key": "pierre",
+    "upn": "pierre@atlas-negoce.ma",
+    "oid": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "tenant": "globex-inc",
+    "veloRole": "employee",
+    "mfa": [
+     "Authenticator app"
+    ],
+    "synced": false,
+    "displayName": "Pierre Dubois",
+    "jobTitle": "Acheteur, Atlas Négoce",
+    "department": "Atlas Négoce (Casablanca)"
+   },
+   {
+    "key": "svc-scan",
+    "displayName": "svc-scan",
+    "upn": "svc-scan@medina-logistics.tn",
+    "tenant": "acme-corp",
+    "department": "ServiceAccounts",
+    "jobTitle": "Compte de service du copieur (scan to folder)",
+    "veloRole": null,
+    "ad": {
+     "enabled": true,
+     "ou": "ServiceAccounts"
+    },
+    "mfa": [],
+    "synced": true
+   },
+   {
+    "key": "breakglass",
+    "displayName": "breakglass-admin",
+    "upn": "breakglass@medina-logistics.onmicrosoft.com",
+    "tenant": "acme-corp",
+    "department": "IT",
+    "jobTitle": "Compte d'urgence Entra (cloud-only, exclu du MFA par CA)",
+    "veloRole": null,
+    "ad": null,
+    "mfa": [],
+    "synced": false,
+    "entraRoles": [
+     "Global Administrator"
+    ]
+   }
+  ],
+  "gpo": [
+   {
+    "name": "MDL-SEC-USB-Storage-Deny",
+    "scope": "OU=Staff (not IT)",
+    "effect": "removable storage denied"
+   },
+   {
+    "name": "MDL-SEC-PS-AllSigned-Finance",
+    "scope": "OU=Finance",
+    "effect": "unsigned .ps1 refused; MachinePolicy, not overridable from the command line"
+   },
+   {
+    "name": "MDL-SEC-AppLocker-Kiosk",
+    "scope": "OU=Entrepot kiosks",
+    "effect": "scripts outside Program Files refused"
+   },
+   {
+    "name": "MDL-SYS-SystemRestore-Quota-2pct",
+    "scope": "OU=Transit, OU=Douane",
+    "effect": "shadow storage 2% on affected devices",
+    "_assumed": [
+     "AS-14"
+    ]
+   },
+   {
+    "name": "MDL-NET-Proxy-Allowlist",
+    "scope": "all",
+    "effect": "only VeloDesk host, Microsoft sign-in, AI providers reachable; TLS inspection on"
+   },
+   {
+    "name": "MDL-SYS-WindowsUpdate-Rings",
+    "scope": "all",
+    "effect": "deferrals 7/14 days; active hours 08:00-18:00"
+   },
+   {
+    "name": "MDL-USR-Drive-Maps",
+    "scope": "OU=Staff",
+    "effect": "maps S: (Commun), F: (Finance), D: (Douane) via FS01"
+   },
+   {
+    "name": "MDL-SEC-Password-Policy-Default",
+    "scope": "domain",
+    "effect": "12 chars, history 24, max age 90 d"
+   },
+   {
+    "name": "MDL-SEC-Lockout-5x30",
+    "scope": "domain",
+    "effect": "5 bad logons, 30 min"
+   },
+   {
+    "name": "MDL-SEC-Screen-Lock-10min",
+    "scope": "OU=Staff",
+    "effect": "lock after 10 min idle"
+   }
+  ]
+ },
+ "devices": {
+  "MDL-TRN-01": {
+   "os": "Windows 11 23H2",
+   "join": "hybrid",
+   "user": "amel",
+   "uacAdmin": false,
+   "ps": "5.1",
+   "diskFreePct": 40,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true,
+    "lastPointAgeHours": 3
+   },
+   "tpm": true,
+   "locale": "fr-FR",
+   "services": {
+    "Spooler": "Running",
+    "Audiosrv": "Running",
+    "wuauserv": "Stopped",
+    "bits": "Stopped"
+   },
+   "clockSkewSeconds": 0,
+   "ups": true,
+   "hostname": "MDL-TRN-01",
+   "legacyKey": "PC-ACME-01",
+   "ageYears": 2,
+   "hardware": "Dell OptiPlex 7010",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "gpo": [],
+   "ups_assumed": "AS-10"
+  },
+  "MDL-TRN-02": {
+   "os": "Windows 10 22H2",
+   "join": "domain",
+   "user": "bilel",
+   "uacAdmin": false,
+   "ps": "5.1",
+   "diskFreePct": 3,
+   "restore": {
+    "enabled": true,
+    "quotaFree": false
+   },
+   "tpm": false,
+   "locale": "fr-FR",
+   "services": {
+    "Spooler": "Running",
+    "Audiosrv": "Running",
+    "wuauserv": "Running",
+    "bits": "Stopped"
+   },
+   "clockSkewSeconds": 0,
+   "ups": false,
+   "pendingReboot": true,
+   "hostname": "MDL-TRN-02",
+   "legacyKey": "PC-ACME-02",
+   "ageYears": 7,
+   "hardware": "HP ProDesk 400 G4 (HDD, 4 GB RAM)",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "gpo": [],
+   "_assumed": [
+    "AS-10",
+    "AS-14"
+   ],
+   "ups_assumed": "AS-10"
+  },
+  "MDL-CMR-L01": {
+   "os": "Windows 11 24H2",
+   "join": "entra-only",
+   "user": "emna",
+   "uacAdmin": true,
+   "ps": "5.1",
+   "diskFreePct": 55,
+   "restore": {
+    "enabled": false
+   },
+   "tpm": true,
+   "locale": "ar-TN",
+   "services": {
+    "Spooler": "Running",
+    "Audiosrv": "Running",
+    "wuauserv": "Stopped",
+    "bits": "Stopped"
+   },
+   "clockSkewSeconds": 420,
+   "ups": true,
+   "hostname": "MDL-CMR-L01",
+   "legacyKey": "PC-ACME-03",
+   "ageYears": 1,
+   "hardware": "Lenovo ThinkPad T14",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "gpo": [],
+   "_assumed": [
+    "AS-15",
+    "AS-17"
+   ],
+   "ups_assumed": "AS-10"
+  },
+  "MDL-FIN-04": {
+   "os": "Windows 10 22H2",
+   "join": "domain",
+   "user": "chedly",
+   "uacAdmin": false,
+   "ps": "5.1",
+   "diskFreePct": 25,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true,
+    "lastPointAgeHours": 30
+   },
+   "tpm": true,
+   "gpo": [
+    "MDL-SEC-PS-AllSigned-Finance"
+   ],
+   "locale": "fr-FR",
+   "services": {
+    "Spooler": "Running",
+    "Audiosrv": "Running",
+    "wuauserv": "Stopped",
+    "bits": "Stopped"
+   },
+   "clockSkewSeconds": -90,
+   "hostname": "MDL-FIN-04",
+   "legacyKey": "PC-ACME-04",
+   "ageYears": 5,
+   "hardware": "HP EliteDesk 800 G5",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "ups": true,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-IT-L05": {
+   "os": "Windows 11 23H2",
+   "join": "hybrid",
+   "user": "karim",
+   "uacAdmin": true,
+   "ps": "5.1",
+   "diskFreePct": 18,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true,
+    "lastPointAgeHours": 1
+   },
+   "tpm": true,
+   "locale": "fr-FR",
+   "services": {
+    "Spooler": "Stopped",
+    "Audiosrv": "Running",
+    "wuauserv": "Stopped",
+    "bits": "Stopped"
+   },
+   "clockSkewSeconds": 0,
+   "avOnAccess": "flags unsigned scripts in Downloads as suspicious",
+   "ups": true,
+   "hostname": "MDL-IT-L05",
+   "legacyKey": "PC-ACME-05",
+   "ageYears": 2,
+   "hardware": "Dell Latitude 5440",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "gpo": [],
+   "_assumed": [
+    "AS-16"
+   ],
+   "ups_assumed": "AS-10"
+  },
+  "MDL-SFX-K01": {
+   "os": "Windows 11 23H2",
+   "join": "domain",
+   "user": "kiosk",
+   "uacAdmin": false,
+   "ps": "5.1",
+   "diskFreePct": 60,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true,
+    "lastPointAgeHours": 200
+   },
+   "gpo": [
+    "MDL-SEC-AppLocker-Kiosk"
+   ],
+   "locale": "fr-FR",
+   "services": {
+    "Spooler": "Running",
+    "Audiosrv": "Running",
+    "wuauserv": "Stopped",
+    "bits": "Stopped"
+   },
+   "clockSkewSeconds": 0,
+   "hostname": "MDL-SFX-K01",
+   "legacyKey": "PC-ACME-06",
+   "ageYears": 4,
+   "hardware": "Lenovo ThinkCentre M70q (kiosk)",
+   "tenant": "acme-corp",
+   "site": "Sfax",
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-RH-11": {
+   "hostname": "MDL-RH-11",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 6,
+   "hardware": "Dell Latitude (HDD)",
+   "ramGB": 16,
+   "diskFreePct": 4,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": false
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-RH-12": {
+   "hostname": "MDL-RH-12",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 3,
+   "hardware": "HP ProBook (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 15,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": false,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-RH-13": {
+   "hostname": "MDL-RH-13",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 11 23H2",
+   "ageYears": 1,
+   "hardware": "Dell OptiPlex (SSD)",
+   "ramGB": 16,
+   "diskFreePct": 45,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DOU-14": {
+   "hostname": "MDL-DOU-14",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 2,
+   "hardware": "HP ProBook (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 22,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-FIN-15": {
+   "hostname": "MDL-FIN-15",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 3,
+   "hardware": "HP ProDesk (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 4,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": -3,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DOU-16": {
+   "hostname": "MDL-DOU-16",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 7,
+   "hardware": "Dell Latitude (HDD)",
+   "ramGB": 8,
+   "diskFreePct": 70,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-SFX-17": {
+   "hostname": "MDL-SFX-17",
+   "tenant": "acme-corp",
+   "site": "Sfax",
+   "os": "Windows 10 22H2",
+   "ageYears": 3,
+   "hardware": "Dell Latitude (SSD)",
+   "ramGB": 16,
+   "diskFreePct": 15,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": -3,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-SFX-18": {
+   "hostname": "MDL-SFX-18",
+   "tenant": "acme-corp",
+   "site": "Sfax",
+   "os": "Windows 10 22H2",
+   "ageYears": 8,
+   "hardware": "HP ProDesk (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 30,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-RH-19": {
+   "hostname": "MDL-RH-19",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 6,
+   "hardware": "Dell Latitude (HDD)",
+   "ramGB": 16,
+   "diskFreePct": 15,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DIR-20": {
+   "hostname": "MDL-DIR-20",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 8,
+   "hardware": "Dell OptiPlex (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 30,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 5,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-TRN-21": {
+   "hostname": "MDL-TRN-21",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 11 23H2",
+   "ageYears": 6,
+   "hardware": "Lenovo ThinkCentre (HDD)",
+   "ramGB": 8,
+   "diskFreePct": 38,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-FIN-22": {
+   "hostname": "MDL-FIN-22",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 9,
+   "hardware": "Dell Latitude (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 15,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-FIN-23": {
+   "hostname": "MDL-FIN-23",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 4,
+   "hardware": "Lenovo ThinkCentre (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 30,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": -3,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-RH-24": {
+   "hostname": "MDL-RH-24",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 21H2",
+   "ageYears": 8,
+   "hardware": "HP ProDesk (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 45,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": false,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 5,
+   "supported": false,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-COM-25": {
+   "hostname": "MDL-COM-25",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 8,
+   "hardware": "Dell OptiPlex (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 22,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": -3,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-RH-26": {
+   "hostname": "MDL-RH-26",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 9,
+   "hardware": "Dell Latitude (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 30,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DOU-27": {
+   "hostname": "MDL-DOU-27",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 5,
+   "hardware": "HP ProDesk (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 9,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DIR-28": {
+   "hostname": "MDL-DIR-28",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 7,
+   "hardware": "Lenovo ThinkCentre (HDD)",
+   "ramGB": 16,
+   "diskFreePct": 4,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DOU-29": {
+   "hostname": "MDL-DOU-29",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 3,
+   "hardware": "Lenovo ThinkCentre (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 15,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DIR-30": {
+   "hostname": "MDL-DIR-30",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 2,
+   "hardware": "Lenovo ThinkCentre (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 58,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-SFX-31": {
+   "hostname": "MDL-SFX-31",
+   "tenant": "acme-corp",
+   "site": "Sfax",
+   "os": "Windows 11 23H2",
+   "ageYears": 1,
+   "hardware": "HP ProBook (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 58,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DIR-32": {
+   "hostname": "MDL-DIR-32",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 9,
+   "hardware": "Dell Latitude (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 9,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-COM-33": {
+   "hostname": "MDL-COM-33",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 11 24H2",
+   "ageYears": 3,
+   "hardware": "HP ProDesk (SSD)",
+   "ramGB": 16,
+   "diskFreePct": 38,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": false
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-DOU-34": {
+   "hostname": "MDL-DOU-34",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 11 24H2",
+   "ageYears": 3,
+   "hardware": "HP ProBook (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 9,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-TRN-35": {
+   "hostname": "MDL-TRN-35",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 11 23H2",
+   "ageYears": 3,
+   "hardware": "Lenovo ThinkCentre (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 45,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-FIN-36": {
+   "hostname": "MDL-FIN-36",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 9,
+   "hardware": "Lenovo ThinkCentre (HDD)",
+   "ramGB": 4,
+   "diskFreePct": 4,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": false,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-TRN-37": {
+   "hostname": "MDL-TRN-37",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 4,
+   "hardware": "HP ProBook (SSD)",
+   "ramGB": 8,
+   "diskFreePct": 70,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": false
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  },
+  "MDL-TRN-38": {
+   "hostname": "MDL-TRN-38",
+   "tenant": "acme-corp",
+   "site": "Sousse",
+   "os": "Windows 10 22H2",
+   "ageYears": 6,
+   "hardware": "Dell OptiPlex (HDD)",
+   "ramGB": 16,
+   "diskFreePct": 45,
+   "ps": "5.1",
+   "uacAdmin": false,
+   "restore": {
+    "enabled": true,
+    "quotaFree": true
+   },
+   "tpm": true,
+   "clockSkewSeconds": 0,
+   "supported": true,
+   "fillerDevice": true,
+   "_assumed": [
+    "AS-10",
+    "AS-14",
+    "AS-15"
+   ],
+   "ups": false,
+   "ups_assumed": "AS-10"
+  }
+ },
+ "network": {
+  "sites": [
+   {
+    "name": "Sousse-HQ",
+    "lan": "10.0.0.0/16 (see vlans)"
+   },
+   {
+    "name": "Sfax-Depot",
+    "lan": "10.1.0.0/24",
+    "link": "IPsec VPN to Sousse"
+   }
+  ],
+  "firewall": {
+   "name": "MDL-FW01",
+   "model": "Fortinet FortiGate 60F",
+   "ip": "10.0.0.1"
+  },
+  "vlans": [
+   {
+    "id": 10,
+    "name": "staff",
+    "cidr": "10.0.10.0/24",
+    "dhcpRange": "10.0.10.100-10.0.10.230"
+   },
+   {
+    "id": 20,
+    "name": "servers",
+    "cidr": "10.0.20.0/24"
+   },
+   {
+    "id": 30,
+    "name": "guest",
+    "cidr": "10.0.30.0/24",
+    "note": "no access to anything internal"
+   },
+   {
+    "id": 40,
+    "name": "entrepot-iot",
+    "cidr": "10.0.40.0/24"
+   }
+  ],
+  "dhcp": {
+   "server": "MDL-DC2",
+   "leaseHours": 8,
+   "scopeExhausted": false,
+   "_assumed": [
+    "AS-10"
+   ]
+  },
+  "dns": {
+   "internal": [
+    "10.0.20.10",
+    "10.0.20.11"
+   ],
+   "public": "9.9.9.9",
+   "staleCache": true
+  },
+  "wifi": [
+   "MDL-Staff (WPA2-Enterprise)",
+   "MDL-Guest (captive portal)"
+  ],
+  "internet": {
+   "primary": "Tunisie-Telecom-type fibre 100/20 Mbps (generic, not a real contract)",
+   "backup": "4G failover router",
+   "model": "can flap; failover 40-120 s; packet loss 0-100%; latency 20-8000 ms",
+   "_assumed": [
+    "AS-12"
+   ]
+  },
+  "vpn": "site-to-site Sousse<->Sfax; separate tunnel to Casablanca (Atlas Négoce) for a shared transit portal; may drop",
+  "outboundAllowlist": [
+   "VeloDesk host",
+   "login.microsoftonline.com",
+   "generativelanguage.googleapis.com",
+   "api.anthropic.com"
+  ],
+  "tlsInspection": true,
+  "servers": [
+   {
+    "name": "MDL-DC1",
+    "ip": "10.0.20.10",
+    "role": "AD DS + DNS",
+    "os": "Windows Server 2022"
+   },
+   {
+    "name": "MDL-DC2",
+    "ip": "10.0.20.11",
+    "role": "AD DS + DNS + DHCP",
+    "os": "Windows Server 2019"
+   },
+   {
+    "name": "MDL-FS01",
+    "ip": "10.0.20.20",
+    "role": "file server (shares S: Commun, F: Finance, D: Douane)",
+    "os": "Windows Server 2019"
+   },
+   {
+    "name": "MDL-APP01",
+    "ip": "10.0.20.40",
+    "role": "transit/customs ERP application + SQL Server",
+    "os": "Windows Server 2016",
+    "note": "nearly out of support (assumed business risk, not tested)"
+   },
+   {
+    "name": "MDL-NAS01",
+    "ip": "10.0.20.30",
+    "role": "Synology backup target for svc-backup",
+    "os": "DSM"
+   }
+  ],
+  "printers": [
+   {
+    "name": "PRT-COMPTA-HP",
+    "model": "HP LaserJet Pro M404dn",
+    "ip": "10.0.10.51",
+    "queue": "\\\\MDL-FS01\\PRT-COMPTA-HP"
+   },
+   {
+    "name": "PRT-OPENSPACE-KM",
+    "model": "Konica Minolta bizhub C250i",
+    "ip": "10.0.10.52",
+    "queue": "\\\\MDL-FS01\\PRT-OPENSPACE-KM",
+    "note": "scan-to-folder as svc-scan"
+   },
+   {
+    "name": "PRT-DOUANE-HP",
+    "model": "HP LaserJet Pro M428fdw",
+    "ip": "10.0.10.53",
+    "queue": "\\\\MDL-FS01\\PRT-DOUANE-HP"
+   },
+   {
+    "name": "PRT-SFX-LABEL",
+    "model": "Zebra ZD421 label printer",
+    "ip": "10.0.40.54",
+    "queue": "direct IP (no print server)"
+   }
+  ]
+ },
+ "platform": {
+  "functionsHost": {
+   "instances": "many; in-memory limiters do not coordinate across instances",
+   "coldStart": true,
+   "storage": "key-value with compare-and-swap; may fail, may write partially (value written, index not), may return stale reads in 'eventual' mode",
+   "serverClockSkewSeconds": 0,
+   "maxRequestSeconds": 10,
+   "_assumed": [
+    "AS-19",
+    "AS-20"
+   ]
+  },
+  "serviceDesk": {
+   "db": "SQLite, one writer",
+   "tenants": [
+    "default",
+    "globex"
+   ],
+   "idempotency": "none (a retried POST creates a second run)",
+   "scriptHost": "PowerShell invoked per step with JSON on stdin, 12 s step timeout"
+  },
+  "ai": {
+   "providers": [
+    "Gemini (2 API keys, model fallback list)",
+    "Anthropic (fallback in coach)"
+   ],
+   "failureModes": [
+    "ok",
+    "http 429 quota",
+    "http 401 key revoked",
+    "http 5xx",
+    "timeout",
+    "truncated JSON",
+    "wrong schema",
+    "empty",
+    "very long output",
+    "prompt-injection text inside the user's content",
+    "identifier echo (the model repeats an e-mail or hostname from the prompt)"
+   ],
+   "_assumed": [
+    "AS-18"
+   ]
+  },
+  "monitoring": {
+   "heartbeatEvery": "run of the watcher",
+   "health": "/api/health (admin key for details)"
+  },
+  "billing": {
+   "exists": false,
+   "note": "NO billing, invoicing or plan-enforcement module exists in the code base; only daily AI quota with social bonus and per-tenant isolation exist. Billing scenarios probe for absence and cannot pass a feature that does not exist."
+  }
+ },
+ "workday": {
+  "calendar": {
+   "zone": "Africa/Tunis",
+   "hours": "Mon-Fri 08:00-17:00",
+   "lunch": "12:30-13:30",
+   "_assumed": [
+    "AS-01",
+    "AS-21"
+   ]
+  },
+  "ticketArrivals": {
+   "profile": "two daily peaks; month-end Finance spike; Monday lockout surge",
+   "_assumed": [
+    "AS-02",
+    "AS-03"
+   ],
+   "seed": 20261124
+  },
+  "humanModel": {
+   "cancelAtYesPrompt": {
+    "p": 0.15,
+    "_assumed": [
+     "AS-04"
+    ]
+   },
+   "rebootWhenAsked": {
+    "within10min": 0.6,
+    "endOfDay": 0.25,
+    "never": 0.15,
+    "_assumed": [
+     "AS-05"
+    ]
+   },
+   "closeWindowMidRun": {
+    "p": 0.05,
+    "_assumed": [
+     "AS-06"
+    ]
+   },
+   "pasteResultBack": {
+    "p": 0.8,
+    "within15min": true,
+    "_assumed": [
+     "AS-07"
+    ]
+   },
+   "wrongFixFirst": {
+    "p": 0.2,
+    "_assumed": [
+     "AS-08"
+    ]
+   },
+   "doubleLaunch": {
+    "p": 0.03,
+    "_assumed": [
+     "AS-09"
+    ]
+   },
+   "mainsOutage": {
+    "perMonth": 1,
+    "seconds": "5-90",
+    "ups": "only 4 PCs",
+    "_assumed": [
+     "AS-11",
+     "AS-10"
+    ]
+   }
+  },
+  "rule": "Probabilities are ASSUMED. A scenario that depends on one says so; a result never claims the real rate. Events are drawn from the seed in the plan's day scripts, which fix the order in writing BEFORE running."
+ },
+ "hardWalls": [
+  "A standard user cannot elevate: UAC needs an admin credential the simulated person does not have.",
+  "AD delegation as listed; nobody resets a protected account.",
+  "GPO-forced execution policy cannot be bypassed by a command-line flag.",
+  "The proxy refuses any host not on the allowlist.",
+  "A tenant's data is reachable only with that tenant's session."
+ ],
+ "powerAndFaults": [
+  "power can be cut between ANY two steps on a device without UPS; the process dies without running finally blocks",
+  "disk can fill at any write",
+  "device clock can jump forward or back by minutes",
+  "network can drop at any call",
+  "a service can be killed by something else mid-run",
+  "power cut hits every PC without UPS at once (site-wide), not one at a time",
+  "a user closing the console window is indistinguishable from a kill for the process",
+  "a laptop can sleep mid-run and wake with a jumped clock"
+ ],
+ "assumptions": [
+  {
+   "id": "AS-01",
+   "what": "working hours",
+   "value": "Mon-Fri 08:00-17:00, lunch 12:30-13:30; Friday ends 13:00 in summer schedule not modelled",
+   "whyUnknown": "typical for a small Tunisian firm; not measured for this one",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-02",
+   "what": "ticket arrival profile",
+   "value": "peaks 08:15-09:30 and 13:30-14:30; month-end spike for Finance",
+   "whyUnknown": "folk expectation of helpdesk load",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-03",
+   "what": "lockout cause mix",
+   "value": "70% forgotten password after holiday/Monday, 20% stale saved credential on phone or mapped drive, 10% guessing attack",
+   "whyUnknown": "no real helpdesk data",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-04",
+   "what": "user cancels at the YES prompt",
+   "value": "p=0.15 per run (clicks away, closes window)",
+   "whyUnknown": "human behaviour guess",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-05",
+   "what": "user reboots when asked",
+   "value": "p=0.6 within 10 min; p=0.25 postpones to end of day; p=0.15 never until forced",
+   "whyUnknown": "human behaviour guess",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-06",
+   "what": "user closes the PowerShell window mid-run",
+   "value": "p=0.05 per run, any step",
+   "whyUnknown": "human behaviour guess",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-07",
+   "what": "user pastes the result back",
+   "value": "p=0.8 within 15 min of finishing; p=0.2 never",
+   "whyUnknown": "human behaviour guess",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-08",
+   "what": "user picks the wrong fix first",
+   "value": "p=0.2 (describes 'internet slow' but chooses 'network' reset)",
+   "whyUnknown": "human behaviour guess",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-09",
+   "what": "user double-launches the agent",
+   "value": "p=0.03 per run (impatient, nothing seemed to happen)",
+   "whyUnknown": "human behaviour guess",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-10",
+   "what": "which PCs have a UPS",
+   "value": "only the 2 directors' PCs and the accounting desk; all others on bare mains; the Sousse grid has short outages in summer storms",
+   "whyUnknown": "no site survey",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-11",
+   "what": "mains outage frequency",
+   "value": "1 per month average, 5-90 s; none during most runs",
+   "whyUnknown": "no site survey",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-12",
+   "what": "ISP behaviour",
+   "value": "fibre 100/20 Mbps with 4G failover that takes 40-120 s to switch; DNS resolver stale for up to 5 min after failover",
+   "whyUnknown": "no ISP SLA read",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-13",
+   "what": "Entra Connect sync delay",
+   "value": "30 min nominal, jitter 0-8 min, a delta can take up to 2 cycles",
+   "whyUnknown": "default documented interval, real jitter unknown",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-14",
+   "what": "disk-full thresholds",
+   "value": "fills at <2% free; shadow storage 2% quota on 8 devices",
+   "whyUnknown": "GPO setting is invented by me",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-15",
+   "what": "device clock drift",
+   "value": "most within +-5 s; two laptops drift minutes after long sleep; no domain time sync on the entra-only laptop",
+   "whyUnknown": "plausible, not measured",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-16",
+   "what": "AV on-access behaviour",
+   "value": "quarantines unsigned .ps1 saved in Downloads on 2 devices",
+   "whyUnknown": "invented rule",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-17",
+   "what": "localised system messages",
+   "value": "restore-point throttling message appears in French on fr-FR and Arabic on ar-TN devices without the number 1440",
+   "whyUnknown": "invented; real text unverified",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-18",
+   "what": "AI provider failure frequency",
+   "value": "429 at 3% of calls at peak; timeouts 1%; truncated JSON 0.5%",
+   "whyUnknown": "no provider stats",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-19",
+   "what": "serverless cold start and instance count",
+   "value": "cold start 0.5-3 s; up to 3 parallel instances not sharing memory",
+   "whyUnknown": "Netlify internals not inspected",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-20",
+   "what": "storage partial write",
+   "value": "1 in 500 writes lands value without index; stale read window 0-2 s",
+   "whyUnknown": "invented fault model",
+   "status": "ASSUMED - never observed"
+  },
+  {
+   "id": "AS-21",
+   "what": "business calendar",
+   "value": "Tunis time UTC+1 no DST; August quieter; Ramadan shortens hours (not modelled in v2)",
+   "whyUnknown": "calendar knowledge only",
+   "status": "ASSUMED - never observed"
+  }
+ ],
+ "unknownsDeclared": "see the plan document, section 'ما لا أعرفه' + the assumptions registry above"
+}

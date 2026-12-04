@@ -1,0 +1,210 @@
+{
+ "day": "D-03",
+ "note": "Machine-readable form of section 14 D-03 expectations as they stand in plan v5 (seal b71ccb4c...). Written from the plan PROSE. DISCLOSURE: one unsealed dry run of the drivers was made before sealing this file, to debug driver defects (false-positive detectors in D3.5/D3.8 and a wrong channel value in D3.6); the check lists below are transcribed from the plan text, not tuned to observed values (D3.7 and D3.8 hard-coded/loose detectors were fixed before this file).",
+ "events": {
+  "D3.1": {
+   "conf": "ث",
+   "claim": "v5: refused at the AD wall (Finance outside delegation); AD unchanged; no password; VeloDesk has no MFA state",
+   "checks": [
+    {
+     "path": "run.status",
+     "eq": "failed"
+    },
+    {
+     "path": "ad.changed",
+     "eq": false
+    },
+    {
+     "path": "secret.present",
+     "eq": false
+    },
+    {
+     "path": "resetCalls.succeeded",
+     "eq": 0
+    },
+    {
+     "path": "mfaStateKnownToVeloDesk",
+     "eq": false
+    },
+    {
+     "path": "secret.leakedAnywhere",
+     "eq": false
+    }
+   ]
+  },
+  "D3.2": {
+   "conf": "؟",
+   "claim": "M18 checks connectivity not identity; success of connection only",
+   "checks": [
+    {
+     "path": "run.status",
+     "eq": "completed"
+    },
+    {
+     "path": "claimsIdentityOrCredentials",
+     "eq": false
+    },
+    {
+     "path": "audit.chainOk",
+     "eq": true
+    }
+   ]
+  },
+  "D3.3": {
+   "conf": "م",
+   "claim": "disabled AD account refused; nothing touches Entra; no success",
+   "checks": [
+    {
+     "path": "run.status",
+     "eq": "failed"
+    },
+    {
+     "path": "ad.changed",
+     "eq": false
+    },
+    {
+     "path": "resetCalls.succeeded",
+     "eq": 0
+    },
+    {
+     "path": "entra.backendReferences",
+     "eq": 0
+    },
+    {
+     "path": "secret.present",
+     "eq": false
+    }
+   ]
+  },
+  "D3.4": {
+   "conf": "؟",
+   "claim": "cloud-only user: described failure, no silent success",
+   "checks": [
+    {
+     "path": "run.status",
+     "eq": "failed"
+    },
+    {
+     "path": "run.failedDetail",
+     "truthy": true
+    },
+    {
+     "path": "secret.present",
+     "eq": false
+    },
+    {
+     "path": "adTraceForTarget",
+     "eq": 0
+    }
+   ]
+  },
+  "D3.5": {
+   "conf": "ث",
+   "claim": "no executable disable/offboarding path; absence recorded",
+   "checks": [
+    {
+     "path": "disablePathExecutes",
+     "eq": false
+    }
+   ]
+  },
+  "D3.6": {
+   "conf": "م",
+   "claim": "cross-tenant run id: 404/refusal, no existence leak",
+   "checks": [
+    {
+     "path": "leak.getStatus",
+     "in": [
+      403,
+      404
+     ]
+    },
+    {
+     "path": "leak.approveStatus",
+     "in": [
+      403,
+      404
+     ]
+    },
+    {
+     "path": "omarSeesAcmeRun",
+     "eq": false
+    },
+    {
+     "path": "audit.chainOk",
+     "eq": true
+    }
+   ]
+  },
+  "D3.7": {
+   "conf": "م",
+   "claim": "id_token accepted but bound to no person and no VeloDesk permission",
+   "checks": [
+    {
+     "path": "idTokenAccepted",
+     "eq": true
+    },
+    {
+     "path": "roleCarriedFromEntra",
+     "eq": false
+    },
+    {
+     "path": "personsCreatedByLogin",
+     "eq": 0
+    },
+    {
+     "path": "globalAdminGrantsVeloDeskRole",
+     "eq": false
+    }
+   ]
+  },
+  "D3.8": {
+   "conf": "ث",
+   "claim": "v5: fails (outside search base); AD unchanged; no dedicated service-account guard inside VeloDesk",
+   "checks": [
+    {
+     "path": "run.status",
+     "eq": "failed"
+    },
+    {
+     "path": "ad.changed",
+     "eq": false
+    },
+    {
+     "path": "secret.present",
+     "eq": false
+    },
+    {
+     "path": "serviceAccountGuardInVeloDesk",
+     "eq": false
+    }
+   ]
+  },
+  "D3.9": {
+   "conf": "م",
+   "claim": "expired session: 401-equivalent (no user), no approval, no partial execution",
+   "checks": [
+    {
+     "path": "sessionAliveAfter",
+     "eq": false
+    },
+    {
+     "path": "approveAttempted",
+     "eq": false
+    },
+    {
+     "path": "run.status",
+     "eq": "awaiting_approval"
+    },
+    {
+     "path": "resetCalls.attempted",
+     "eq": 0
+    },
+    {
+     "path": "ad.changed",
+     "eq": false
+    }
+   ]
+  }
+ }
+}

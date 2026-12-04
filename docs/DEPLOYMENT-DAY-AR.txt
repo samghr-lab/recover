@@ -1,0 +1,50 @@
+يوم النشر: القائمة الموحّدة (طبقة الأمان: Coach + B1–B4)
+=========================================================
+الحالة: كل شيء هنا محلي ومختبر على بدائل [simulated] فقط. لا نشر ولا Staging تمّ. القرار بالنشر لك وحدك بعد أسابيع. لا يُعدّ شيء جاهزاً للإنتاج قبل نجاح هذه القائمة بدليل [real-environment].
+الترتيب مهم. توقف عند أول فشل وأرسل الخرج.
+
+0) قبل أي شيء
+  - خذ نسخة احتياطية (RUNBOOK-AR.txt قسم 3). افتح موقع Staging منفصلاً بأسرار جديدة (docs/STAGING-VERIFY-AR.txt، C2).
+
+1) C1: ترقية @netlify/blobs وlockfile (جهازك)
+  - الخطوات الكاملة في docs/STAGING-VERIFY-AR.txt (C1) أو شغّل tools/Upgrade-Blobs.ps1 (تجربة جافة افتراضياً؛ لم يُختبر على ويندوز).
+  - المعيار: package.json بنسخة ثابتة بلا ^، وpackage-lock.json، وNode متوافق هنا وفي Netlify (NODE_VERSION).
+
+2) C2: نشر Staging والتحقق: /api/health يعيد atomic_storage:"ok" (STAGING-VERIFY-AR.txt).
+
+3) C3: قياس التخزين على Staging فقط: node tools/storage-bench.mjs ... (ثلاث مرات). أرسل JSON. هذا شرط مسبق لـB2/B3 (CAS حقيقي).
+  - بعد C3 فقط: اختبر محوّل fromBlobs (lib/store/cas-store.mjs) على Blobs حقيقي: لم يُتحقق منه.
+
+4) C4: المتصفح الحقيقي وCSP: جولة الـ10 خطوات، صفر مخالفات، ثم الإنفاذ (STAGING-VERIFY-AR.txt).
+
+5) B1: التوقيع والمانيفست (ويندوز)
+  a. node tools/seal.mjs --gen-key <مجلد خارج المشروع>   -> يعرض بصمة المفتاح العام. انشر البصمة خارج الموقع.
+  b. انسخ المفتاح العام إلى public/assets/VeloDesk-manifest-pub.pem.
+  c. node tools/build-fix.mjs  ثم  powershell tools\Sign-VeloDesk.ps1  (توقيع Authenticode؛ شهادة ذاتية = لا ثقة تلقائية من ويندوز)
+  d. $env:VD_SIGNING_KEY="<المسار إلى المفتاح الخاص>"; node tools/seal.mjs ; node tools/seal.mjs --check  (يجب ok:true, signed:true)
+  e. تحقق يدوياً على ويندوز: Get-AuthenticodeSignature على الملفات الموقعة، وget-filehash يطابق MANIFEST.json.
+  f. افتح /fix في متصفح: يظهر "Manifest vN signature valid" وبصمة المفتاح = المنشورة. جرّب تعديل بايت في ملف على Staging ويجب أن يظهر تحذير.
+  g. الأجهزة تقبل Ed25519 أو P-256 فقط للتوقيع؛ المانيفست Ed25519 (تحقق المتصفح يحتاج WebCrypto Ed25519: Chrome 113+/Firefox 129+/Safari 17؛ غير ذلك يعرض "لا يستطيع المتصفح التحقق").
+
+6) B2: هوية الجهاز (ويندوز + Intune، يحتاج موافقة/MFA منك)
+  - لم تُكتب بعد سكربتات الجهاز (PowerShell): توليد مفتاح CNG (NonExportable، TPM إن وُجد) وتوقيع النتيجة بصيغة P1363، وتسجيل enrolment. هذا بند مؤجل لمرحلة الربط.
+  - اختبر على Windows حقيقي: التوقيع المولَّد على الجهاز يتحقق في lib/integrity/manifest.mjs (verifyBytes) بنفس بايتات JSON القانوني.
+  - Intune/GPO: الرمز لا يوضع في SYSVOL؛ استعمل Platform script بمتغير سري. اختبر على tenant تجريبي.
+
+7) B3: السلطة والتدقيق والمراقب
+  - قرر أين يعمل المراقب (خطتك المجانية لا تدعم المجدولات): GitHub Actions cron على windows-2025 (SHA مثبّت، timeout-minutes، permissions: contents: read) أو جهازك.
+  - انشر checkpoints (من audit.checkpoint) خارج التخزين (بريد/مخزن ثانٍ يخصك) بعد كل دفعة، ونبضة يومية؛ غياب النبضة = إنذار (heartbeatMissing).
+  - المفاتيح: مفتاح توقيع checkpoint ومفتاح توقيع المصفوفة منفصلان عن مفاتيح الجلسات. قرر من يحمل كل منها.
+  - قرارات: أسماء lead المسمّون (matrix.namedApprovers) لكل عميل، مصدر الأشخاص (Entra أو إدخال يدوي).
+  - flip لبوابات المالك (ownerConfirmed في fix-registry): أنت فقط. لم ألمسها.
+
+8) B4: Service Desk
+  - الواجهة: يجب أن تعرض خيارين فقط (in person / by phone) وتنادي warningSeen بنقرة "قرأت التحذير" قبل attest("verified_by_phone"). النص في WARNING.text (en/fr/ar). الواجهة لم تُبنَ بعد (Business غير موصول بأي صفحة).
+  - الـgate: أنشئ العميل بـ createServiceDeskClient(..., { attestations: attestationService.gate() }). بدونه يُرفض أي run فيه verified (fail closed).
+  - الـService Desk الحقيقي (backend) ما زال يقبل نصّ "Confirmed by the user's manager" إن طُلب مباشرة. نحن لا نرسله أبداً. تغيير backend خارج النطاق ومؤجل.
+
+9) بعد نجاح كل ما سبق
+  - حذف COACH_RESET_SECRET من Netlify (بعد نشر هذا الإصدار). تحقق RUNBOOK-AR.txt.
+
+مؤجل ومسجَّل (لا يوقف شيئاً)
+  - توقيع قائمة hostnames من مسؤول العميل؛ تنظيف رموز enrolment/challenges/permits المنتهية؛ مدة الاحتفاظ بسلسلة التدقيق؛ ضغط السلسلة تحت حمل (R6) وضياع الاستجابة (R9) على Blobs حقيقي؛ ربط authority/devices/attestation بـendpoints فعلية؛ سكربتات الجهاز بـPowerShell؛ ربط واجهة Service Desk؛ تعديل backend للـService Desk؛ البدائل الآمنة لـsfc/slow/printer/network (تصميم فقط في docs/design/B1)؛ المراقب بـAI فعلي (الواجهة جاهزة، المزوّد غير مختار).

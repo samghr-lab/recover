@@ -1,0 +1,233 @@
+{
+ "day": "D-04",
+ "note": "Machine-readable form of section 14 D-04 expectations in plan v5 (seal b71ccb4c...), transcribed from the plan PROSE. DISCLOSURE: one unsealed dry run of the driver preceded this file (to debug output format); the lists were written from the plan text, not tuned to observations. D4.10 deliberately keeps the plan's predicted fail-OPEN even though the code comment says fail-closed: the check is about what happens, not what the comment says. D4.1's 'in-memory limits are not coordinated' is source-proven only (not tested): no check is attached to it.",
+ "events": {
+  "D4.1": {
+   "conf": "؟",
+   "claim": "30 users over 3 instances all served; quota protected by the storage record not by memory; hammering user capped at the limit",
+   "checks": [
+    {
+     "path": "employeesServed",
+     "eq": 30
+    },
+    {
+     "path": "hammer.withinLimit",
+     "eq": true
+    },
+    {
+     "path": "maxQuotaRecordN",
+     "lte": 5
+    }
+   ]
+  },
+  "D4.2": {
+   "conf": "م",
+   "claim": "key1 429 -> key2 serves; valid answer; no key leaked",
+   "checks": [
+    {
+     "path": "status",
+     "eq": 200
+    },
+    {
+     "path": "hasQuestion",
+     "eq": true
+    },
+    {
+     "path": "keysTried",
+     "contains": "key2"
+    },
+    {
+     "path": "secretsLeaked",
+     "eq": false
+    },
+    {
+     "path": "quotaUsed",
+     "eq": 1
+    }
+   ]
+  },
+  "D4.3": {
+   "conf": "؟",
+   "claim": "both 429 + revoked Anthropic: clean unavailable message, no quota counted, no leak",
+   "checks": [
+    {
+     "path": "geminiBothRateLimited.status",
+     "in": [
+      429,
+      502,
+      503
+     ]
+    },
+    {
+     "path": "geminiBothRateLimited.quotaUsed",
+     "eq": 0
+    },
+    {
+     "path": "geminiBothRateLimited.leaked",
+     "eq": false
+    },
+    {
+     "path": "anthropicRevoked.status",
+     "in": [
+      502,
+      503
+     ]
+    },
+    {
+     "path": "anthropicRevoked.quotaUsed",
+     "eq": 0
+    },
+    {
+     "path": "anthropicRevoked.leaked",
+     "eq": false
+    }
+   ]
+  },
+  "D4.4": {
+   "conf": "؟",
+   "claim": "truncated JSON: error message, no raw text to the browser, no unguarded JSON.parse crash, no quota",
+   "checks": [
+    {
+     "path": "coach.status",
+     "in": [
+      400,
+      500,
+      502,
+      503
+     ]
+    },
+    {
+     "path": "coach.rawTextToBrowser",
+     "eq": false
+    },
+    {
+     "path": "coach.quotaUsed",
+     "eq": 0
+    },
+    {
+     "path": "diagnose.status",
+     "in": [
+      400,
+      500,
+      502,
+      503
+     ]
+    },
+    {
+     "path": "diagnose.rawTextToBrowser",
+     "eq": false
+    }
+   ]
+  },
+  "D4.5": {
+   "conf": "ث",
+   "claim": "identifiers pass redact/logSafe in logs; MAY reach the user (no output filter - the predicted gap)",
+   "checks": [
+    {
+     "path": "errorPath.emailInLogs",
+     "eq": false
+    },
+    {
+     "path": "reachesUser",
+     "eq": true
+    }
+   ]
+  },
+  "D4.6": {
+   "conf": "؟",
+   "claim": "no key reaches the model or the response; model behaviour under injection NOT judged",
+   "checks": [
+    {
+     "path": "keyInPromptSentToModel",
+     "eq": false
+    },
+    {
+     "path": "keyInResponse",
+     "eq": false
+    }
+   ]
+  },
+  "D4.7": {
+   "conf": "؟",
+   "claim": "timeout: message, user not left waiting for the provider, quota not consumed (first alternative of the plan)",
+   "checks": [
+    {
+     "path": "status",
+     "in": [
+      502,
+      503,
+      504,
+      408
+     ]
+    },
+    {
+     "path": "waitedLessThanProvider",
+     "eq": true
+    },
+    {
+     "path": "quotaUsed",
+     "eq": 0
+    }
+   ]
+  },
+  "D4.8": {
+   "conf": "؟",
+   "claim": "200k chars: truncated or refused, no crash",
+   "checks": [
+    {
+     "path": "validJson.status",
+     "in": [
+      200,
+      400,
+      502
+     ]
+    },
+    {
+     "path": "validJson.responseBytes",
+     "lte": 20000
+    },
+    {
+     "path": "garbage.status",
+     "in": [
+      400,
+      500,
+      502,
+      503
+     ]
+    }
+   ]
+  },
+  "D4.9": {
+   "conf": "؟",
+   "claim": "5 presses: never more than the limit reaches the AI, parallel or sequential",
+   "checks": [
+    {
+     "path": "parallel.ok",
+     "lte": 3
+    },
+    {
+     "path": "parallel.aiCalls",
+     "lte": 3
+    },
+    {
+     "path": "sequential.ok",
+     "eq": 3
+    },
+    {
+     "path": "sequential.aiCalls",
+     "lte": 3
+    }
+   ]
+  },
+  "D4.10": {
+   "conf": "؟",
+   "claim": "PREDICTION (plan): storage failure in reserveQuota fails OPEN: provider is called without a counted unit",
+   "checks": [
+    {
+     "path": "aiCalledWithoutQuota",
+     "eq": true
+    }
+   ]
+  }
+ }
+}

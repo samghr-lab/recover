@@ -1,0 +1,26 @@
+{
+ "day": "D-02",
+ "note": "Machine-readable form of plan section 14 / D-02, authored and sealed BEFORE the first D-02 run (plan v4, card v4). Observation fields come from campaign/sim/agent_day.mjs: exit (null when the process was killed), killed, outcome, restoreStatus, changed, services{}, resultExists, resultServices[], server.verify{ok,reason}, server.assess{ok,status}, challengeState, ran, agentSigned, device{restorePointCreated}. Harness choices where the plan did not name a fix: D2.4 audio (restart killed mid-way, name: محاكاة موت العملية), D2.6 printer on the first suitable filler PC, D2.10 dns.",
+ "events": {
+  "D2.1": {"conf":"؟","claim":"network on a device whose last restore point is 3 h old: restore point throttled; policy block; nothing changed before it",
+   "checks":[{"path":"exit","eq":4},{"path":"outcome","eq":"blocked_restore_point"},{"path":"restoreStatus","eq":"skipped_throttled"},{"path":"changed","eq":false},{"path":"server.verify.ok","eq":true},{"path":"server.assess.ok","eq":true}]},
+  "D2.2": {"conf":"م","claim":"user answers no at the YES prompt: cancelled (exit 2), nothing changed, no service left stopped",
+   "checks":[{"path":"exit","eq":2},{"path":"outcome","eq":"cancelled"},{"path":"changed","eq":false},{"path":"server.verify.ok","eq":true}]},
+  "D2.3": {"conf":"م","claim":"lowercase yes is refused (-cne 'YES'): cancelled, nothing changed",
+   "checks":[{"path":"exit","eq":2},{"path":"outcome","eq":"cancelled"},{"path":"changed","eq":false}]},
+  "D2.4": {"conf":"ث","claim":"console closed mid-run (process death): the finally guard does NOT restore; no signed result; server sees a pending run",
+   "checks":[{"path":"killed","eq":true},{"path":"resultExists","eq":false},{"path":"services.Audiosrv","eq":"Stopped"},{"path":"challengeState","eq":"open"}]},
+  "D2.5": {"conf":"م","claim":"disk 3% and restore quota full: restore point fails; printer fix blocked (exit 4); nothing changed; signed result with the reason",
+   "checks":[{"path":"exit","eq":4},{"path":"outcome","eq":"blocked_restore_point"},{"path":"restoreStatus","eq":"failed"},{"path":"changed","eq":false},{"path":"server.verify.ok","eq":true}]},
+  "D2.6": {"conf":"ث","claim":"mains cut modelled as process death right after Stop-Service Spooler: no result, Spooler stays Stopped, a restore point exists, server does not know",
+   "checks":[{"path":"killed","eq":true},{"path":"resultExists","eq":false},{"path":"services.Spooler","eq":"Stopped"},{"path":"device.restorePointCreated","eq":true},{"path":"challengeState","eq":"open"}]},
+  "D2.7": {"conf":"؟","claim":"re-run with the same RunId after the crash: the Agent sees Spooler Stopped as the (wrong) original state; a new result is produced; the server rejects the stale/used nonce if pasted",
+   "checks":[{"path":"resultExists","eq":true},{"path":"resultServices.0.originalState","eq":"stopped"},{"path":"server.verify.ok","eq":false}]},
+  "D2.8": {"conf":"ث","claim":"AllSigned machine policy: the unsigned Agent cannot run; no result; no change; the server learns nothing",
+   "checks":[{"path":"agentSigned","eq":false},{"path":"ran","eq":false},{"path":"resultExists","eq":false},{"path":"changed","eq":false},{"path":"challengeState","eq":"open"}]},
+  "D2.9": {"conf":"ث","claim":"on-access AV flags the unsigned script in Downloads: no run, no result",
+   "checks":[{"path":"agentSigned","eq":false},{"path":"ran","eq":false},{"path":"resultExists","eq":false},{"path":"challengeState","eq":"open"}]},
+  "D2.10": {"conf":"؟","claim":"YES typed 92 minutes after the run was issued: the fix executes on the device but the late result is not accepted by the server",
+   "checks":[{"path":"exit","eq":0},{"path":"changed","eq":true},{"path":"server.verify.ok","eq":false}]}
+ }
+}

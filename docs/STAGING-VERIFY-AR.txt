@@ -1,0 +1,53 @@
+Phase C - التحقق على Staging (Coach فقط): خطوات سام الدقيقة
+==========================================================
+الحالة: C1–C4 كلها BLOCKED-SAM. لم أنشر ولم ألمس الإنتاج ولم أغيّر متغيراً. أي نتيجة هنا هي [source-proven] أو [simulated] ما لم يُكتب [real-environment] بعد تشغيلك أنت.
+
+C1 ترقية @netlify/blobs  — BLOCKED-SAM
+  السبب: سجل npm يردّ 403 (سياسة الشبكة) من بيئة Claude، فلا يمكن تنزيل الحزمة ولا قراءة engines ولا إنشاء lockfile. [real-environment: الفشل نفسه]
+  على جهازك (PowerShell أو أي طرفية) داخل مجلد المشروع:
+   1. node -v                                  (سجّل النسخة)
+   2. npm view @netlify/blobs version engines dist-tags --json
+        -> اقرأ engines.node للنسخة الأحدث. إن كان أعلى من نسختك: ثبّت Node المناسب (محلياً) وحدّد في Netlify: Site configuration > Environment variables > NODE_VERSION بنفس الرقم (أو ملف .nvmrc).
+   3. اختر نسخة محددة بلا ^ (مثلاً الأحدث المستقرة التي تدعم onlyIfMatch/onlyIfNew؛ تحقق من changelog الحزمة، فلم أتحقق من أي رقم نسخة):
+        npm install --save-exact @netlify/blobs@<VERSION>
+        -> المتوقع: تعديل package.json ("@netlify/blobs": "<VERSION>" بلا ^) وإنشاء package-lock.json وnode_modules.
+   4. npm ls @netlify/blobs                    -> المتوقع: نسخة واحدة <VERSION> بلا "invalid".
+   5. node --test tests/*.test.mjs             -> المتوقع: 0 fail (الاختبارات تستعمل بديلاً محلياً للمكتبة؛ لا تثبت سلوك المكتبة الحقيقية).
+   6. اضبط في package.json: "engines": {"node": ">=<MIN>"}  (بحسب الخطوة 2) إن رغبت.
+   7. ارفع package.json + package-lock.json معاً في الـcommit نفسه (لا يُرفع أحدهما بدون الآخر). لا ترفع node_modules.
+  معيار القبول: lockfile موجود، النسخة ثابتة، Node متوافق على جهازك وعلى Netlify.
+
+C2 نشر Staging منفصل  — BLOCKED-SAM
+   1. في Netlify: Add new site (موقع مستقل باسم مثل velodesk-staging)، من الفرع/الـrepo نفسه أو deploy يدوي. لا تربطه بنطاق الإنتاج.
+   2. Site configuration > Environment variables لموقع Staging فقط (أسرار جديدة مختلفة عن الإنتاج، لا تنسخها):
+        AUTH_SECRET ، COACH_SESSION_SECRET ، ADMIN_KEY ، ADMIN_KEY_RESET ، ADMIN_KEY_EXPORT (كل واحد عشوائي 32+ بايت)، GEMINI_API_KEY_1 (مفتاح اختبار منفصل بحصة منخفضة).
+        لا تضع COACH_RESET_SECRET ولا COACH_ALLOW_DEGRADED.
+   3. Deploys > Trigger deploy (يجب أن يمرّ بناء بنسخة Node المثبتة).
+   4. تحقق: curl -s https://STAGING/api/health   -> المتوقع حرفياً {"ok":true,"atomic_storage":"ok"}
+        إن ظهر "degraded": توقف. افتح Functions > health > logs (سبب الاختبار الذاتي) وأرسلها لي. لا تكمل إلى C3.
+   5. تحقق من الترويسات: curl -sI https://STAGING/coach/  -> يجب أن ترى Content-Security-Policy-Report-Only و X-Frame-Options و Permissions-Policy.
+        وللنقاط: curl -sI https://STAGING/api/health  -> سجّل هل ظهرت الترويسات (غير معروف حتى الآن).
+
+C3 قياس التخزين على Staging فقط
+   BENCH_ADMIN_KEY=<ADMIN_KEY_RESET لـStaging> node tools/storage-bench.mjs --base https://STAGING --i-know-this-is-production --parallel 12 --rounds 5 --stale 30 > bench-staging.json
+   ثم كرّره 3 مرات في أوقات مختلفة (انتظر 15 دقيقة بين المرات: حدّ الدخول) وفي ساعات مختلفة، واحفظ الملفات.
+   ماذا أحتاج منك: ملفات bench-*.json كاملة. أقرأ منها: staleness.violations (يجب 0)، resetRace لكل جولة (200 واحد بالضبط)، loginBurst.evaluated (≤ 8)، loginBurst.contentionSuspected، msP50/msP95، عدد 429/5xx.
+   اختياري (يستهلك مزوّد AI): أضف --with-ai --limit <الحد اليومي الفعلي>.
+   "عبر نسخ متعددة" = الدوال بلا خادم؛ الطلبات المتوازية تُوزَّع تلقائياً، لكن لا أعرف أن Netlify سيشغّل نسخاً متعددة فعلاً أثناء الاختبار: إن كان كل الطلب على نسخة واحدة فالنتيجة أضعف؛ سجّلها كذلك.
+   أي FAIL = توقف عن الإنتاج وأرسل الملف. لا أعتبر R9 (ضياع الاستجابة/إعادة المحاولة) مقاساً: السكربت لا يغطيه.
+
+C4 تحقق المتصفح الحقيقي على Staging
+   في Chrome مع DevTools (Console + Network، Preserve log)، افتح https://STAGING/coach/ وجرّب بالترتيب:
+    1) تسجيل حساب اختبار (بريد وهمي)، 2) خروج، 3) دخول، 4) سؤال مقابلة، 5) تسجيل صوتي (يطلب الميكروفون)، 6) تقييم، 7) صفحة التقدّم، 8) الجلسات: خروج من كل الأجهزة (افتح تبويباً ثانياً وتأكد أنه يُطرد)، 9) إصدار رابط reset بمفتاح ADMIN_KEY_RESET ثم فتحه (تحقق أن الشريط يُمسح من #reset=...)، 10) /coach/privacy.html.
+   سجّل: كل سطر في Console يحوي "Content Security Policy" أو "Refused to"، وكل طلب Network أحمر.
+   أرسل لي النص حرفياً. أصلح المخالفات بدون تخفيف السياسة (لا unsafe-inline لسكربتات ولا توسيع default-src).
+   عند صفر مخالفات في كل الخطوات: غيّر في netlify.toml اسم Content-Security-Policy-Report-Only إلى Content-Security-Policy (القيمة نفسها)، انشر Staging، وأعد الخطوات 1–10، ثم افتح Console مرة أخرى: صفر "Refused". بعدها فقط يُنقل التغيير للإنتاج (خطوة منفصلة بموافقتك).
+   مهم: Report-Only لا يرسل تقارير لأي خادم (لا report-uri)؛ المخالفات تُرى في متصفحك فقط، لذا الاختبار اليدوي هو الدليل الوحيد.
+
+قائمة موحّدة لأفعال سام (C)
+  [1] تنفيذ C1 كاملاً وإرسال خرج الخطوات 2 و4 و5 مع commit للـlockfile.
+  [2] إنشاء موقع Staging وضبط متغيراته (أسرار جديدة).
+  [3] نشر Staging والتأكد من atomic_storage:"ok" (وإرسال اللوغ إن لم يكن).
+  [4] تشغيل bench 3 مرات وإرسال ملفات JSON.
+  [5] جولة المتصفح C4 وإرسال نص Console.
+  [6] بعد الإنتاج (لاحقاً وبموافقتك): حذف COACH_RESET_SECRET من الإنتاج.
